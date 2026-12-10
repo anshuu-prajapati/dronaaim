@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DronaAIm – Midnight Pro app prototype</title>
+<!--
+  Clickable prototype of the native DronaAIm Android app (Kotlin + Jetpack Compose), "Midnight Pro" look.
+  Flow: Login → Choose role (3 roles) → every portal tab for that role, rebuilt phone-first.
+  Every column of every portal table is present, shown on compact cards (or a table view), with search,
+  filters, sort, manage columns, export and paging.
+  ALL DATA IS DEMO DATA (made-up organisations, people, vehicles, IDs). Buttons that would change data only change
+  this page's memory. Deep link for testing: ?r=ins1|fm|ins2&s=<screen>
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#070B16;--bg2:#0B1222;--card:#111A2E;--card2:#0D1424;--line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.12);
+  --ink:#E8EEF8;--ink2:#B9C5DA;--mut:#7D8BA5;--mut2:#5B6880;
+  --cy:#22D3EE;--li:#A3E635;--or:#FB923C;--re:#F43F5E;--vi:#A78BFA;--bl:#60A5FA;--ye:#FACC15;--pk:#F472B6;
+  --r:20px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:Manrope,system-ui,sans-serif;background:radial-gradient(circle at 30% 20%,#1A2440,#05070D 70%);color:var(--ink);display:flex;justify-content:center;align-items:center;min-height:100vh;padding:20px;gap:40px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,select{font:inherit;color:inherit}
+.side{max-width:300px;color:#9FB0C8;font-size:13.5px;line-height:1.6}
+.side h1{color:#fff;font-size:22px;line-height:1.25;margin-bottom:10px}
+.side b{color:#fff}
+.side .k{display:inline-block;background:rgba(34,211,238,.12);color:var(--cy);border-radius:6px;padding:1px 7px;font-size:12px;font-weight:700;margin:2px 0}
+.phone{width:392px;height:850px;border-radius:52px;background:#020308;padding:11px;box-shadow:0 40px 90px rgba(0,0,0,.6),inset 0 0 0 2px #262B36;flex:none}
+.screen{position:relative;width:100%;height:100%;border-radius:42px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column}
+@media (max-width:760px){.side{display:none}}
+@media (max-width:500px){body{padding:0;display:block;background:var(--bg)}.phone{width:100%;height:100dvh;border-radius:0;padding:0;box-shadow:none}.screen{border-radius:0}.sbar{display:none!important}}
+.sbar{height:36px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 24px 0 28px;font-size:13px;font-weight:700;color:var(--ink);position:relative;z-index:40}
+.sbar .cam{position:absolute;left:50%;top:10px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#000}
+.gbar{position:absolute;bottom:7px;left:50%;width:120px;height:4px;margin-left:-60px;border-radius:4px;background:#E8EEF8;opacity:.85;z-index:90;pointer-events:none}
+#app{flex:1;display:flex;flex-direction:column;min-height:0;position:relative}
+.head{flex:none;padding:6px 16px 10px;position:relative;z-index:20}
+.content{flex:1;overflow-y:auto;overflow-x:hidden;padding:4px 16px 110px;scroll-behavior:smooth}
+.content::-webkit-scrollbar{display:none}
+.content.full{padding:0}
+.row{display:flex;align-items:center}.col{display:flex;flex-direction:column}
+.grow{flex:1;min-width:0}.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mut{color:var(--mut)}.mut2{color:var(--mut2)}
+.card{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:var(--r)}
+.pad{padding:14px}
+.h2{font-size:15px;font-weight:800}
+.sec{display:flex;align-items:center;justify-content:space-between;margin:18px 2px 10px}
+.sec a,.link{color:var(--cy);font-size:12.5px;font-weight:700;cursor:pointer}
+.ib{width:40px;height:40px;border-radius:13px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;flex:none;position:relative;cursor:pointer}
+.ib:active,.tap:active{transform:scale(.96)}
+.tap{cursor:pointer;transition:transform .12s}
+.dot{position:absolute;top:8px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--re);box-shadow:0 0 8px var(--re)}
+.chip{font-size:11.5px;font-weight:700;padding:6px 11px;border-radius:999px;background:rgba(255,255,255,.05);color:var(--ink2);border:1px solid var(--line);white-space:nowrap;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.chip.on{background:var(--cy);color:#04202A;border-color:var(--cy)}
+.chips{display:flex;gap:7px;overflow-x:auto;padding-bottom:2px}.chips::-webkit-scrollbar{display:none}
+.bdg{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:800;letter-spacing:.3px;padding:4px 8px;border-radius:8px;white-space:nowrap}
+.btn{height:46px;border-radius:15px;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;padding:0 16px}
+.btn.pri{background:linear-gradient(135deg,var(--cy),#6366F1);color:#fff;box-shadow:0 8px 24px rgba(34,211,238,.28)}
+.btn.gh{border:1px solid var(--line2);color:var(--ink)}
+.btn.sm{height:36px;border-radius:12px;font-size:12.5px;padding:0 12px}
+.btn.ok{background:var(--li);color:#0A1400}
+.btn.no{background:rgba(244,63,94,.14);color:#FDA4AF;border:1px solid rgba(244,63,94,.35)}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi{padding:13px}
+.kpi .v{font-size:22px;font-weight:800;letter-spacing:-.5px;margin-top:9px}
+.kpi .l{font-size:11.5px;font-weight:700;color:var(--mut)}
+.kpi .s{font-size:10.5px;font-weight:700;margin-top:2px}
+.kic{width:32px;height:32px;border-radius:10px;display:grid;place-items:center}
+/* list */
+.tools{display:flex;gap:8px;margin-bottom:10px}
+.search{flex:1;height:44px;border-radius:14px;background:var(--card);border:1px solid var(--line);display:flex;align-items:center;gap:9px;padding:0 13px;color:var(--mut)}
+.search input{flex:1;min-width:0;background:none;border:0;outline:none;color:var(--ink);font-size:13.5px}
+.search input::placeholder{color:var(--mut2)}
+.tb{width:44px;height:44px;border-radius:14px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;position:relative;cursor:pointer;flex:none}
+.tb .n{position:absolute;top:-4px;right:-4px;min-width:17px;height:17px;border-radius:9px;background:var(--cy);color:#04202A;font-size:10px;font-weight:800;display:grid;place-items:center;padding:0 4px}
+.lmeta{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--mut);font-weight:700;margin:2px 2px 8px}
+.li{padding:13px 13px 10px;margin-bottom:10px;cursor:pointer}
+.li-top{display:flex;align-items:center;gap:11px}
+.li-ic{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;flex:none;font-weight:800;font-size:12.5px}
+.li-t{font-size:14px;font-weight:800}
+.li-s{font-size:11.5px;color:var(--mut);margin-top:1px}
+.li-m{text-align:right;flex:none}
+.li-m .big{font-size:18px;font-weight:800;letter-spacing:-.4px}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin-top:11px;padding-top:10px;border-top:1px dashed var(--line2)}
+.kv div{min-width:0}
+.kv i{display:block;font-style:normal;font-size:9.5px;font-weight:800;letter-spacing:.5px;color:var(--mut2);text-transform:uppercase}
+.kv b{display:block;font-size:12.5px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.kv .w{grid-column:1/-1}
+.kv .w b{white-space:normal}
+.more{width:100%;margin-top:9px;font-size:11.5px;font-weight:700;color:var(--cy);display:flex;align-items:center;justify-content:center;gap:4px}
+.pager{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0 4px}
+.pager button{width:38px;height:38px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.pager button:disabled{opacity:.35}
+.pager span{font-size:12px;font-weight:700;color:var(--ink2)}
+.tbl{overflow-x:auto;border-radius:16px;border:1px solid var(--line);background:var(--card2)}
+.tbl table{border-collapse:collapse;font-size:11.5px;min-width:100%}
+.tbl th{position:sticky;top:0;background:#16213A;color:var(--mut);font-size:9.5px;letter-spacing:.5px;text-transform:uppercase;text-align:left;padding:9px 10px;white-space:nowrap}
+.tbl td{padding:9px 10px;border-top:1px solid var(--line);white-space:nowrap;max-width:190px;overflow:hidden;text-overflow:ellipsis}
+.tbl tr:nth-child(even) td{background:rgba(255,255,255,.015)}
+.afil{display:flex;gap:6px;flex-wrap:wrap;margin:-2px 0 10px}
+.afil span{font-size:11px;font-weight:700;padding:5px 9px;border-radius:9px;background:rgba(34,211,238,.1);color:var(--cy);display:inline-flex;gap:5px;align-items:center;cursor:pointer}
+.empty{text-align:center;padding:40px 20px;color:var(--mut)}
+.empty .e{width:74px;height:74px;border-radius:24px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;margin:0 auto 14px}
+/* bottom nav */
+.nav{position:absolute;left:12px;right:12px;bottom:18px;height:66px;border-radius:23px;background:rgba(18,26,46,.9);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line2);display:flex;align-items:center;justify-content:space-around;z-index:50;box-shadow:0 12px 34px rgba(0,0,0,.55)}
+.nav button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;color:#6F7D96;font-weight:800;position:relative;min-width:58px}
+.nav button .ic{width:44px;height:30px;border-radius:12px;display:grid;place-items:center;transition:all .2s}
+.nav button.on{color:var(--cy)}
+.nav button.on .ic{background:rgba(34,211,238,.14);box-shadow:0 0 18px rgba(34,211,238,.3)}
+.nav .nb{position:absolute;top:-3px;right:8px;min-width:17px;height:17px;border-radius:9px;background:var(--re);color:#fff;font-size:9.5px;font-weight:800;display:grid;place-items:center;padding:0 4px;border:2px solid #121A2E}
+.fab{position:absolute;right:16px;bottom:96px;width:52px;height:52px;border-radius:18px;background:linear-gradient(135deg,var(--cy),#6366F1);display:grid;place-items:center;z-index:45;box-shadow:0 10px 26px rgba(34,211,238,.35);cursor:pointer}
+/* sheets */
+.scrim{position:absolute;inset:0;background:rgba(2,4,10,.6);z-index:100;opacity:0;transition:opacity .2s;backdrop-filter:blur(2px)}
+.scrim.show{opacity:1}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:101;max-height:86%;display:flex;flex-direction:column;background:#0E1628;border-top:1px solid var(--line2);border-radius:28px 28px 0 0;transform:translateY(100%);transition:transform .28s cubic-bezier(.2,.8,.2,1);padding-bottom:22px}
+.sheet.show{transform:none}
+.sheet .grab{width:40px;height:4px;border-radius:4px;background:#2A3754;margin:10px auto 6px;flex:none}
+.sheet .sh{padding:6px 18px 10px;display:flex;align-items:center;gap:10px;flex:none}
+.sheet .sh h3{font-size:17px;font-weight:800;flex:1}
+.sheet .sb{overflow-y:auto;padding:0 18px 6px}
+.dlg{position:absolute;left:22px;right:22px;top:50%;transform:translateY(-46%) scale(.96);opacity:0;z-index:101;background:#0E1628;border:1px solid var(--line2);border-radius:26px;padding:20px;transition:all .22s}
+.dlg.show{opacity:1;transform:translateY(-50%) scale(1)}
+.fld{margin-bottom:12px}
+.fld label{display:block;font-size:11px;font-weight:800;letter-spacing:.4px;color:var(--mut);margin-bottom:6px;text-transform:uppercase}
+.inp{width:100%;height:46px;border-radius:14px;background:var(--card);border:1px solid var(--line2);padding:0 14px;color:var(--ink);font-size:14px;outline:none}
+.inp:focus{border-color:var(--cy);box-shadow:0 0 0 3px rgba(34,211,238,.15)}
+input[type=date].inp{color-scheme:dark}
+.opt{display:flex;align-items:center;gap:12px;padding:13px 4px;border-bottom:1px solid var(--line);cursor:pointer;font-size:14px;font-weight:600}
+.opt:last-child{border-bottom:0}
+.tg{width:42px;height:24px;border-radius:12px;background:#26324B;position:relative;flex:none;cursor:pointer;transition:background .2s}
+.tg::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#8C9AB3;transition:all .2s}
+.tg.on{background:var(--cy)}.tg.on::after{left:21px;background:#fff}
+.cb{width:22px;height:22px;border-radius:7px;border:2px solid #3A4866;display:grid;place-items:center;flex:none}
+.cb.on{background:var(--cy);border-color:var(--cy)}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px}
+.seg button{flex:1;height:34px;border-radius:10px;font-size:12px;font-weight:800;color:var(--mut)}
+.seg button.on{background:#1C2945;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line2)}
+.toast{position:absolute;left:50%;bottom:100px;transform:translateX(-50%) translateY(20px);opacity:0;background:#E8EEF8;color:#0A0F1C;font-size:12.5px;font-weight:700;padding:10px 14px;border-radius:13px;z-index:200;transition:all .25s;white-space:nowrap;max-width:330px;overflow:hidden;text-overflow:ellipsis}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.tabs2{display:flex;gap:18px;border-bottom:1px solid var(--line);margin-bottom:12px;overflow-x:auto}
+.tabs2::-webkit-scrollbar{display:none}
+.tabs2 button{padding:10px 0;font-size:13px;font-weight:800;color:var(--mut);position:relative;white-space:nowrap}
+.tabs2 button.on{color:var(--ink)}
+.tabs2 button.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;border-radius:3px;background:var(--cy)}
+.tl{display:flex;gap:12px}
+.tl .d{display:flex;flex-direction:column;align-items:center;width:30px}
+.tl .d i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center}
+.tl .d u{width:2px;flex:1;background:var(--line2);margin:3px 0;min-height:16px}
+.fade-in{animation:fi .28s ease both}
+@keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.glow{animation:gl 2.4s ease-in-out infinite}
+@keyframes gl{0%,100%{box-shadow:0 0 14px rgba(244,63,94,.45)}50%{box-shadow:0 0 26px rgba(244,63,94,.8)}}
+.pulse{animation:pu 1.6s ease-out infinite}
+@keyframes pu{0%{opacity:.9;transform:scale(.6)}100%{opacity:0;transform:scale(2.2)}}
+</style>
+</head>
+<body>
+<div class="side">
+  <h1>DronaAIm<br>Midnight Pro prototype</h1>
+  <p>The native Android app (Kotlin + Jetpack Compose), designed phone-first.</p>
+  <p style="margin-top:10px"><span class="k">Login</span> → <span class="k">Choose role</span> → every portal tab for that role, with detail screens.</p>
+  <p style="margin-top:10px">Every column of the portal is on the cards. Try <b>search</b>, the <b>filter</b>, <b>sort</b> and <b>columns</b> buttons, <b>export</b>, the <b>card / table</b> switch, and tap any row to open its details.</p>
+  <p style="margin-top:10px">Tap the organisation name at the top to switch role.</p>
+  <p style="margin-top:14px;font-size:12px;color:#6B7A93">All data is demo data. Nothing is sent anywhere.</p>
+</div>
+<div class="phone"><div class="screen" id="screen">
+  <div class="sbar"><span id="clock">9:41</span><span class="cam"></span><span class="row" style="gap:5px" id="sicons"></span></div>
+  <div id="app"></div>
+  <div class="gbar"></div>
+</div></div>
+
+<script>
+/* ============================================================ helpers */
+const $ = id => document.getElementById(id);
+const P = {
+  home:"M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z",
+  truck:"M1.5 6.5h12v9.5h-12zM13.5 9.5h4l3 3.2V16h-7zM5.5 19.5a1.8 1.8 0 1 0 0-3.6 1.8 1.8 0 0 0 0 3.6zM17 19.5a1.8 1.8 0 1 0 0-3.6 1.8 1.8 0 0 0 0 3.6z",
+  alert:"M12 3.5 2.5 20h19zM12 10v4.5M12 17.3v.2",
+  route:"M6 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM6 16v-5a4 4 0 0 1 4-4h6M18 8v5a4 4 0 0 1-4 4H8",
+  grid:"M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
+  map:"M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14",
+  shield:"M12 3 4.5 6v6c0 4.8 3.3 7.9 7.5 9 4.2-1.1 7.5-4.2 7.5-9V6z",
+  user:"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 21a7.5 7.5 0 0 1 15 0",
+  users:"M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20a6.5 6.5 0 0 1 13 0M16 4.3a3.5 3.5 0 0 1 0 6.4M18 14a6.5 6.5 0 0 1 3.5 6",
+  bell:"M6 9.5a6 6 0 1 1 12 0c0 5.5 2 7 2 7H4s2-1.5 2-7zM10 20a2 2 0 0 0 4 0",
+  search:"M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20.5 20.5 16 16",
+  filter:"M4 6h16M7 12h10M10 18h4", sort:"M7 4v16M3.5 16.5 7 20l3.5-3.5M17 20V4M13.5 7.5 17 4l3.5 3.5",
+  cols:"M4 5h16v14H4zM9.5 5v14M14.5 5v14", export:"M12 3v12M7.5 7.5 12 3l4.5 4.5M5 14v5h14v-5",
+  table:"M4 5h16v14H4zM4 10h16M4 14.5h16M10 10v9", cards:"M4 4h16v6H4zM4 14h16v6H4z",
+  chev:"M9 6l6 6-6 6", back:"M15 6l-6 6 6 6", down:"M6 9l6 6 6-6", up2:"M6 15l6-6 6 6",
+  phone:"M5 4h3.5l2 5-2.4 1.5a11 11 0 0 0 5.4 5.4L15 13.5l5 2V19a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2",
+  gauge:"M12 14l4.5-4.5M3.5 18a9 9 0 1 1 17 0",
+  pin:"M12 21s7-6.3 7-11.5a7 7 0 1 0-14 0C5 14.7 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z",
+  bolt:"M13 2 4.5 13.5H11L10 22l8.5-11.5H12z",
+  fuel:"M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M14 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3M7 7h4",
+  doc:"M7 3h7l5 5v13H7zM14 3v5h5", mic:"M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zM5 11a7 7 0 0 0 14 0M12 18v3",
+  spark:"M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z",
+  cam:"M3 7.5h12v9H3zM15 10.5l6-3v9l-6-3", check:"M5 12.5l4.5 4.5L19.5 7", x:"M6 6l12 12M18 6 6 18",
+  clock:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3.5 2", send:"M4 12 20 4l-5 16-3.5-6.5z",
+  wifi:"M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M9 16a4.5 4.5 0 0 1 6 0M12 19.5v.1",
+  router:"M4 14h16v6H4zM8 17h.01M12 17h.01M8 14l-2-6M16 14l2-6M9 5a4.5 4.5 0 0 1 6 0",
+  brake:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z",
+  turn:"M4 20V11a5 5 0 0 1 5-5h9M14 2l4 4-4 4", sos:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7.5v5.5M12 16v.3",
+  plus:"M12 5v14M5 12h14", dots:"M5 12h.01M12 12h.01M19 12h.01", chart:"M4 20V11M10 20V5M16 20v-7M21.5 20h-19",
+  share:"M18 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8.6 13.5l6.8 4M15.4 6.5l-6.8 4",
+  msg:"M4 5h16v11H9l-5 4z", nav:"M3 11 21 3l-8 18-2-8z", layers:"M12 3 2 8l10 5 10-5zM2 13l10 5 10-5M2 17.5l10 5 10-5",
+  target:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 12h.01",
+  play:"M8 5.5v13l10.5-6.5z", calendar:"M4 6h16v14H4zM4 10h16M8 3v4M16 3v4", eye:"M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
+  eyeoff:"M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a9.6 9.6 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2",
+  mail:"M3 5h18v14H3zM3 6l9 7 9-7", lock:"M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4", logout:"M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11",
+  swap:"M4 8h13l-3-3M20 16H7l3 3", settings:"M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1A2 2 0 1 1 4.3 17l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1A2 2 0 1 1 7 4.3l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1A2 2 0 1 1 19.7 7l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z",
+  help:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17v.2",
+  support:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM5.6 5.6l3.6 3.6M14.8 14.8l3.6 3.6M18.4 5.6l-3.6 3.6M9.2 14.8l-3.6 3.6",
+  apps:"M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM17 14v6M14 17h6", folder:"M3 6h6l2 2h10v11H3z", ifta:"M4 20V4h11l5 5v11zM8 13h8M8 17h5M8 9h3",
+  upload:"M12 16V4M7.5 8.5 12 4l4.5 4.5M5 20h14", sync:"M20 11a8 8 0 0 0-14.8-4M4 13a8 8 0 0 0 14.8 4M5 3v4h4M19 21v-4h-4",
+  star:"M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z", info:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8v.2",
+  link:"M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1", globe:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18",
+  edit:"M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4", trash:"M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13", img:"M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01",
+};
+const ic = (n, s = 20, c = "currentColor", w = 1.9) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${n === "play" || n === "star" ? c : "none"}" stroke="${n === "play" ? "none" : c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"><path d="${P[n] || ""}"/></svg>`;
+let gid = 0;
+const ring = (size, stroke, pct, c1, c2, track, inner = "") => { const r = (size - stroke) / 2, C = 2 * Math.PI * r, id = "g" + (gid++); return `<div style="position:relative;width:${size}px;height:${size}px;flex:none"><svg width="${size}" height="${size}" style="transform:rotate(-90deg)"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${track}" stroke-width="${stroke}"/><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="url(#${id})" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${C * Math.max(0, Math.min(1, pct))} ${C}"/></svg><div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center">${inner}</div></div>`; };
+const pathOf = (w, h, data, mn, mx, pad = 6) => data.map((v, i) => [i * (w / (data.length - 1)), h - pad - ((v - mn) / ((mx - mn) || 1)) * (h - pad * 2)]);
+const spark = (w, h, data, color, fillTo = .25, sw = 2.2, dot = false) => { const mn = Math.min(...data), mx = Math.max(...data), id = "s" + (gid++), pts = pathOf(w, h, data, mn, mx); const d = pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" "); return `<svg width="${w}" height="${h}" style="display:block"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity="${fillTo}"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs>${fillTo ? `<path d="${d} L${w} ${h} L0 ${h}Z" fill="url(#${id})"/>` : ""}<path d="${d}" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round"/>${dot ? `<circle cx="${pts.at(-1)[0] - 3}" cy="${pts.at(-1)[1]}" r="4.5" fill="${color}" stroke="#0B1222" stroke-width="2"/>` : ""}</svg>`; };
+const line2 = (w, h, a, b, c1, c2, labels) => { const all = [...a, ...b], mn = Math.min(...all) - 1, mx = Math.max(...all) + .5; const pa = pathOf(w, h - 16, a, mn, mx), pb = pathOf(w, h - 16, b, mn, mx); const d = p => p.map((q, i) => (i ? "L" : "M") + q[0].toFixed(1) + " " + q[1].toFixed(1)).join(" "); const id = "l" + (gid++); let grid = ""; for (let i = 0; i < 4; i++) { const y = 6 + i * ((h - 28) / 3); grid += `<line x1="0" x2="${w}" y1="${y}" y2="${y}" stroke="rgba(255,255,255,.05)"/>`; } return `<svg width="${w}" height="${h}" style="display:block"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}" stop-opacity=".28"/><stop offset="1" stop-color="${c1}" stop-opacity="0"/></linearGradient></defs>${grid}<path d="${d(pa)} L${w} ${h - 16} L0 ${h - 16}Z" fill="url(#${id})"/><path d="${d(pb)}" fill="none" stroke="${c2}" stroke-width="1.8" stroke-dasharray="5 4"/><path d="${d(pa)}" fill="none" stroke="${c1}" stroke-width="2.4" stroke-linejoin="round"/>${pa.map((q, i) => i % 2 ? "" : `<circle cx="${q[0]}" cy="${q[1]}" r="2.6" fill="${c1}"/>`).join("")}${(labels || []).map((l, i, A) => `<text x="${i * (w / (A.length - 1))}" y="${h - 2}" font-size="9" fill="#5B6880" font-family="Manrope" font-weight="700" text-anchor="${i === 0 ? "start" : i === A.length - 1 ? "end" : "middle"}">${l}</text>`).join("")}</svg>`; };
+const bars = (w, h, data, colors, gap = 6, r = 5) => { const bw = (w - gap * (data.length - 1)) / data.length, mx = Math.max(...data, 1); return `<svg width="${w}" height="${h}" style="display:block">${data.map((v, i) => { const bh = Math.max(3, v / mx * h); return `<rect x="${i * (bw + gap)}" y="${h - bh}" width="${bw}" height="${bh}" rx="${r}" fill="${Array.isArray(colors) ? colors[i % colors.length] : colors}"/>`; }).join("")}</svg>`; };
+const avatar = (t, s, bg = "#26324B", fg = "#fff") => `<div style="width:${s}px;height:${s}px;border-radius:50%;background:${bg};color:${fg};display:grid;place-items:center;font-weight:800;font-size:${s * .36}px;flex:none">${t}</div>`;
+const initials = n => n.replace(/^(Mr|Ms|Mrs|Dr)\.?\s+/i, "").split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join("");
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const num = n => Number(n).toLocaleString("en-US");
+const dec = (n, d = 2) => Number(n).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+
+/* seeded random */
+let S = 1;
+const seed = s => { S = s; };
+const rnd = () => { S = (S * 16807) % 2147483647; return (S - 1) / 2147483646; };
+const pick = a => a[Math.floor(rnd() * a.length)];
+const ri = (a, b) => Math.floor(a + rnd() * (b - a + 1));
+const rf = (a, b) => a + rnd() * (b - a);
+const digits = n => Array.from({ length: n }, () => ri(0, 9)).join("");
+const AL = "ABCDEFGHJKLMNPRSTUVWXYZ0123456789";
+const code = n => Array.from({ length: n }, () => AL[ri(0, AL.length - 1)]).join("");
+const vin = () => pick(["1FUJ", "3AKJ", "1XPB", "4V4N", "1XKY"]) + code(13);
+const NOW = new Date(2026, 11, 10, 14, 36).getTime();
+const pad2 = n => String(n).padStart(2, "0");
+const fmtD = ms => { const d = new Date(ms); return `${pad2(d.getMonth() + 1)}/${pad2(d.getDate())}/${d.getFullYear()}`; };
+const fmtT = ms => { const d = new Date(ms); let h = d.getHours(); const ap = h >= 12 ? "PM" : "AM"; h = h % 12 || 12; return `${pad2(h)}:${pad2(d.getMinutes())} ${ap}`; };
+const fmtDT = ms => `${fmtD(ms)} ${fmtT(ms)}`;
+const ago = ms => { const m = Math.round((NOW - ms) / 60000); return m < 60 ? `${m}m ago` : m < 1440 ? `${Math.round(m / 60)}h ago` : `${Math.round(m / 1440)}d ago`; };
+const dur = (a, b) => { const m = Math.round((b - a) / 60000); return m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`; };
+const sameDay = (ms, iso) => iso && fmtD(ms) === `${iso.slice(5, 7)}/${iso.slice(8, 10)}/${iso.slice(0, 4)}`;
+
+/* ============================================================ demo data */
+const FIRST = ["Marcus", "Ana", "Dev", "Chris", "Sara", "Jordan", "Priya", "Tom", "Luis", "Grace", "Omar", "Hannah", "Ravi", "Emily", "Carlos", "Nina", "Victor", "Aisha", "Ben", "Maya", "Diego", "Kate", "Sam", "Leah", "Andre", "Julia", "Ethan"];
+const LAST = ["Reed", "Lopez", "Patel", "Hall", "Kim", "White", "Nair", "Baker", "Garcia", "Turner", "Haddad", "Brooks", "Iyer", "Clark", "Mendez", "Ross", "Alvarez", "Khan", "Foster", "Singh", "Ramos", "Price", "Ortiz", "Wong", "Bell", "Chen", "Ward"];
+const FLEETN = ["Redline Logistics LLC", "Lonestar Haulers Inc", "BlueRiver Freight", "Pecos Valley Transport", "Gulfline Carriers", "Summit Ridge Trucking", "Ironhorse Express", "Coastal Plains Freight", "Big Sky Carriers", "Cactus Road Logistics", "Northstar Hauling", "Mesa Verde Transport", "Granite Peak Freight", "Prairie Wind Trucking", "Silver Creek Logistics", "Eagle Pass Carriers", "Bayou Freight Lines", "Red Rock Haulers", "Timberline Transport", "Harbor Point Logistics", "Copper Canyon Freight", "Desert Star Trucking", "Riverbend Carriers", "Blue Ridge Haulage", "Sunbelt Express", "Highline Freight Co", "Palo Duro Transport", "Westgate Logistics", "Magnolia Freight", "Trinity Road Carriers", "Canyon Creek Hauling", "Oakline Transport", "Frontier Freightways", "Stonebridge Trucking", "Crescent City Carriers", "Pinecrest Logistics", "Badlands Freight", "Clearwater Haulers", "Longhorn Express", "Saltflat Transport"];
+const PLACES = [["I-35 N", "Round Rock, TX 78664"], ["US-290 W", "Johnson City, TX 78636"], ["Loop 1604", "San Antonio, TX 78249"], ["I-10 E", "Seguin, TX 78155"], ["SH-130", "Pflugerville, TX 78660"], ["I-45 S", "Huntsville, TX 77340"], ["2400 Logistics Pkwy", "Dallas, TX 75212"], ["I-20 W", "Abilene, TX 79601"], ["US-59 N", "Lufkin, TX 75901"], ["I-5", "Lebec, CA 93243"], ["3190 S Elm Ave", "Fresno, CA 93706"], ["CA-99", "Atwater, CA 95301"], ["I-40 E", "Kingman, AZ 86401"], ["I-15 N", "Barstow, CA 92311"], ["US-287 N", "Amarillo, TX 79107"], ["I-30 E", "Texarkana, TX 75501"]];
+const addr = () => { const p = pick(PLACES); return `${p[0]}, ${p[1]}, USA`; };
+const person = () => `${pick(FIRST)} ${pick(LAST)}`;
+const phone = () => `+1 (${ri(210, 989)}) ${ri(200, 989)}-${digits(4)}`;
+const EVT = [["Speeding", "#FB923C", "gauge"], ["Harsh Braking", "#F59E0B", "brake"], ["Harsh Cornering", "#A78BFA", "turn"], ["Harsh Acceleration", "#60A5FA", "bolt"], ["Impact", "#F43F5E", "alert"], ["Severe Impact", "#E11D48", "alert"], ["SOS", "#F472B6", "sos"]];
+const evInfo = t => EVT.find(e => e[0] === t) || EVT[0];
+
+const ROLES = [
+  { id: "ins1", kind: "ins", org: "Apex Mutual Insurance", role: "Super Insurer", seed: 11, n: 40, blurb: "Insurance company view · all insured fleets", ins: "INS2001" },
+  { id: "fm", kind: "fm", org: "Lonestar Freight Co", role: "Super Fleet Manager", seed: 23, blurb: "Trucking company view · one fleet", code: "LS2034" },
+  { id: "ins2", kind: "ins", org: "Harbor Risk Underwriters", role: "Super Insurer", seed: 37, n: 28, blurb: "Second insurance company · own fleets", ins: "INS2002" },
+];
+const ME = { name: "Rushikesh Jaware", first: "Rushikesh", email: "rushikesh.j@demo-dronaaim.app", phone: "+91 98•••••42" };
+const DB = {};
+
+function buildIns(R) {
+  seed(R.seed);
+  const names = FLEETN.slice().sort(() => rnd() - .5).slice(0, R.n);
+  const fleets = names.map((name, i) => {
+    const veh = ri(0, 60), tot = ri(0, veh + 6), inst = Math.min(tot, ri(0, tot)), link = Math.min(inst, ri(0, inst));
+    const epm = rnd() < .15 ? rf(.16, .3) : rnd() < .4 ? rf(.05, .15) : rf(0, .049);
+    const cr = NOW - ri(5, 400) * 864e5;
+    return { _i: i, id: "FID" + (1000000100 + i * 7), name, dot: digits(7), created: cr, updated: cr + ri(0, 4) * 864e5, policy: "DRP" + pick(["CA", "TX", "AZ"]) + digits(6), pstatus: rnd() < .85 ? "ACTIVE" : "INACTIVE", peff: NOW - ri(30, 300) * 864e5, org: R.org, miles: veh ? rf(500, 140000) : 0, score: veh ? Math.round(100 - epm * 120 - rf(0, 3)) : 0, epm, linked: link, installed: inst, total: tot, vehicles: veh, drivers: Math.round(veh * rf(.6, 1.4)), insured: "INSD" + digits(6), garage: addr(), mailing: addr() };
+  });
+  fleets.forEach(f => { f.pexp = f.peff + 365 * 864e5; f.prov = Math.max(0, f.vehicles - f.total); f.risk = f.epm < .05 ? "LOW" : f.epm <= .15 ? "MEDIUM" : "HIGH"; });
+  const live = fleets.filter(f => f.vehicles);
+  const devices = Array.from({ length: 60 }, (_, i) => { const f = pick(live); return { _i: i, id: "DEV" + (100040 + i * 13), imei: "3570486" + digits(8), conn: rnd() < .55 ? "Online" : "Offline", fleet: f.name, vin: rnd() < .85 ? vin() : "—", ping: NOW - ri(1, 900) * 60000, loc: addr(), status: rnd() < .88 ? "Active" : "Inactive" }; });
+  const trips = Array.from({ length: 70 }, (_, i) => { const f = pick(live), st = NOW - ri(5, 7 * 1440) * 60000, running = i < 4, d = ri(8, 260), ev = rnd() < .7 ? 0 : ri(1, 6); return { _i: i, fid: f.id, fleet: f.name, code: "2612" + pad2(ri(3, 10)) + code(6), driver: person(), start: st, end: running ? null : st + d * 60000 * rf(1.1, 1.6), dist: running ? 0 : d * rf(.7, 1.1), events: ev, score: Math.max(60, 100 - ev * ri(2, 6)), vehicle: "VH" + digits(7), vin: vin(), imei: "3570486" + digits(8) }; }).sort((a, b) => b.start - a.start);
+  trips.forEach((t, i) => t._i = i);
+  const fnol = Array.from({ length: 24 }, (_, i) => { const f = pick(live); const sev = rnd() < .25; return { _i: i, id: "10102" + digits(5), fleet: f.name, imei: "3570486" + digits(8), vin: rnd() < .8 ? vin() : "—", ts: NOW - ri(4, 9 * 1440) * 60000, tz: pick(["CST", "PST", "EST"]), loc: addr(), type: sev ? "Severe Impact" : "Impact", driver: person(), vehicle: "VH" + digits(7), speed: ri(18, 71), g: rf(1.2, 3.4), lat: rf(29.2, 33.9).toFixed(5), lng: (-rf(95.1, 101.9)).toFixed(5), trip: "2612" + code(8), fid: f.id, decision: null, ddate: null }; }).sort((a, b) => b.ts - a.ts);
+  fnol.forEach((e, i) => e._i = i);
+  fnol.slice(-4).forEach((e, k) => { e.decision = k % 2 ? "No" : "Yes"; e.ddate = e.ts + ri(1, 30) * 3600000; });
+  const users = Array.from({ length: 14 }, (_, i) => { const n = i === 0 ? ME.name : person(); return { _i: i, id: "USR" + (1000000070 + i * 3), name: (rnd() < .5 ? "Mr. " : "Ms. ") + n, last: NOW - ri(10, 30 * 1440) * 60000, email: i === 0 ? ME.email : n.toLowerCase().replace(" ", ".") + "@" + R.org.split(" ")[0].toLowerCase() + "-demo.com", phone: phone(), org: R.org, roles: i < 3 ? "Super Insurer" : pick(["Insurer", "Insurer Analyst", "Claims Reviewer"]), status: rnd() < .85 ? "Active" : "Inactive", me: i === 0 }; });
+  const ev = { Speeding: ri(300, 520), "Harsh Acceleration": ri(4, 40), "Harsh Cornering": ri(2, 30), "Harsh Braking": ri(5, 40), Impact: ri(8, 30), "Severe Impact": ri(0, 6), SOS: ri(0, 9) };
+  const trend = Array.from({ length: 16 }, () => rf(96.6, 99.2)), trendDa = Array.from({ length: 16 }, () => rf(97.8, 99.1));
+  const totDev = devices.length * 10 + ri(0, 9), assigned = Math.round(totDev * rf(.4, .8));
+  return { fleets, devices, trips, fnol, users, ev, trend, trendDa, kpi: { fleets: fleets.length, vehicles: fleets.reduce((a, f) => a + f.vehicles, 0), drivers: fleets.reduce((a, f) => a + f.drivers, 0), totDev, assigned, score: Math.round(live.reduce((a, f) => a + f.score, 0) / live.length) } };
+}
+function fleetChildren(R, f) {
+  seed(R.seed * 100 + f._i);
+  const n = Math.min(f.vehicles, 12);
+  return {
+    vehicles: Array.from({ length: n }, (_, i) => ({ _i: i, id: "VH" + (1000000140 + i), plate: rnd() < .4 ? "TBD" : pick(["TX", "CA", "AZ"]) + "-" + digits(4), vin: vin(), cvid: rnd() < .5 ? String(ri(100, 400)) : "—", year: ri(2016, 2025), make: pick(["FREIGHTLINER", "PETERBILT", "KENWORTH", "VOLVO", "INTERNATIONAL"]), model: pick(["CASCADIA", "579", "T680", "VNL 760", "LT"]), status: rnd() < .9 ? "Active" : "Inactive", prov: pick(["DronaAIm", "Samsara", "—"]), dev: rnd() < .7 ? "DEV" + digits(6) : "—", imei: rnd() < .7 ? "3570486" + digits(8) : "—", insOrg: R.org, insId: R.ins, score: ri(82, 100), miles: ri(0, 42000), events: ri(0, 22) })),
+    drivers: Array.from({ length: Math.min(f.drivers, 10) }, (_, i) => { const n = person(); return { _i: i, id: "USR" + (1000002000 + i * 5), name: n, score: ri(78, 100), phone: phone(), email: n.toLowerCase().replace(" ", ".") + "@fleet-demo.com", veh: "VH" + digits(7), events: ri(0, 14), status: rnd() < .9 ? "Active" : "Inactive" }; }),
+    personnel: Array.from({ length: 3 }, (_, i) => { const n = person(); return { _i: i, name: n, role: ["Fleet Owner", "Safety Manager", "Dispatcher"][i], email: n.toLowerCase().replace(" ", ".") + "@fleet-demo.com", phone: phone() }; }),
+    docs: Array.from({ length: ri(0, 4) }, (_, i) => ({ _i: i, name: ["Certificate of Insurance.pdf", "DOT Authority.pdf", "Vehicle Schedule.xlsx", "Loss Runs 2025.pdf"][i], date: NOW - ri(5, 200) * 864e5, type: ["PDF", "PDF", "XLSX", "PDF"][i], size: ri(80, 2400) + " KB", status: pick(["Approved", "Uploaded"]) })),
+  };
+}
+function buildFm(R) {
+  seed(R.seed);
+  const drivers = Array.from({ length: 27 }, (_, i) => { const n = `${FIRST[i]} ${LAST[(i * 7) % LAST.length]}`; const ev = rnd() < .5 ? 0 : ri(1, 12); return { _i: i, id: "USR" + (1000000600 + i * 2), name: n, score: Math.max(70, 100 - ev * ri(1, 3)), phone: phone(), email: n.toLowerCase().replace(" ", ".") + "@lonestar-demo.com", vehicle: "—", events: ev, epm: (ev / ri(300, 3000)).toFixed(3), status: rnd() < .9 ? "Active" : "Inactive", age: ri(24, 61), address: addr(), lic: "TX" + digits(8), licType: pick(["CDL-A", "CDL-B"]), licExp: NOW + ri(90, 1200) * 864e5, licState: "TX", trips: ri(20, 260), onTrip: rnd() < .35 }; });
+  const vehicles = Array.from({ length: 48 }, (_, i) => { const on = rnd() < .45, d = drivers[i % 27]; const v = { _i: i, id: "VHC" + (1150 + i), status: rnd() < .96 ? "Active" : "Inactive", vin: vin(), plate: rnd() < .3 ? "TBD" : "TX-" + code(2) + digits(4), dev: i < 25 ? "DVC" + (1090 + i) : "—", imei: i < 25 ? "01612400" + digits(7) : "—", score: Math.min(99.9, ri(86, 99) + rnd()), make: pick(["FREIGHTLINER", "PETERBILT", "KENWORTH", "VOLVO"]), model: pick(["CASCADIA", "579", "T680", "VNL 760"]), year: ri(2017, 2025), miles: ri(4000, 160000), events: ri(0, 30), trips: ri(10, 300), hours: ri(200, 5200), driver: d.name, online: i < 25 && on, speed: i < 25 && on ? (rnd() < .3 ? 0 : rf(12, 68)) : 0, loc: addr(), last: NOW - ri(1, 600) * 60000, x: rf(30, 330), y: rf(90, 520), name: "Truck " + (300 + i) }; if (i < 27) d.vehicle = v.id; return v; });
+  const devices = vehicles.slice(0, 25).map((v, i) => ({ _i: i, id: v.dev, imei: v.imei, vehicle: i < 20 ? v.id : "—", vin: i < 20 ? v.vin : "—", ping: v.last, loc: v.loc, online: v.online }));
+  const trips = Array.from({ length: 80 }, (_, i) => { const v = pick(vehicles.slice(0, 25)), st = NOW - ri(10, 7 * 1440) * 60000, d = ri(5, 240), running = i < 3, ev = rnd() < .75 ? 0 : ri(1, 4); return { _i: i, id: "2612" + pad2(ri(3, 10)) + code(6), vin: v.vin, imei: v.imei, vehicle: v.id, driver: v.driver, start: st, end: running ? null : st + d * 60000 * rf(1.1, 1.5), sloc: addr(), eloc: running ? "—" : addr(), dist: running ? 0 : d * rf(.7, 1.05), events: ev, score: Math.max(70, 100 - ev * ri(3, 7)) }; }).sort((a, b) => b.start - a.start);
+  trips.forEach((t, i) => t._i = i);
+  const events = Array.from({ length: 60 }, (_, i) => { const t = pick(trips), e = rnd() < .62 ? EVT[0] : pick(EVT.slice(1)); return { _i: i, id: "10102" + digits(5), type: e[0], ts: (t.start + ri(1, 60) * 60000), loc: addr(), trip: t.id, vehicle: t.vehicle, driver: t.driver, speed: ri(22, 74), limit: pick([55, 60, 65, 70]), sev: pick(["Mild", "Moderate", "Severe"]), lat: rf(29.2, 33.9).toFixed(5), lng: (-rf(95.1, 101.9)).toFixed(5) }; }).sort((a, b) => b.ts - a.ts);
+  events.forEach((e, i) => e._i = i);
+  const JUR = ["Texas", "Oklahoma", "New Mexico", "Arizona", "California", "Louisiana"];
+  const ifta = Array.from({ length: 26 }, (_, i) => { const v = vehicles[i % 20]; return { _i: i, cvid: String(270 + i), imei: v.imei, jur: pick(JUR), miles: rf(40, 2600), vin: v.vin, plate: v.plate }; });
+  const fuel = Array.from({ length: 18 }, (_, i) => { const v = vehicles[i % 20]; const g = rf(40, 180); return { _i: i, date: NOW - ri(1, 30) * 864e5, vehicle: v.id, jur: pick(JUR), gallons: g, amount: g * rf(3.4, 4.3), vendor: pick(["Love's", "Pilot", "Buc-ee's", "TA Petro", "Flying J"]) }; });
+  const users = Array.from({ length: 12 }, (_, i) => { const n = i === 0 ? ME.name : person(); return { _i: i, id: "USR" + (1000000070 + i * 9), name: (rnd() < .5 ? "Mr. " : "Ms. ") + n, last: NOW - ri(10, 20 * 1440) * 60000, email: i === 0 ? ME.email : n.toLowerCase().replace(" ", ".") + "@lonestar-demo.com", phone: phone(), org: R.org, roles: i < 2 ? "Super Fleet Manager" : pick(["Fleet Manager", "Fleet Manager +1", "Dispatcher"]), status: rnd() < .9 ? "Active" : "Inactive", me: i === 0 }; });
+  const docs = [["Master Service Agreement.pdf", "contracts"], ["Subscription — Dashcam Pro.pdf", "subs"], ["Invoice INV-2026-1142.pdf", "invoices"], ["Invoice INV-2026-1188.pdf", "invoices"], ["Insurance Certificate.pdf", "docs"], ["IFTA Q3 Filing.pdf", "docs"]].map((d, i) => ({ _i: i, id: "DOC" + (5100 + i), name: d[0], cat: d[1], status: pick(["Uploaded", "Approved", "Approved", "Rejected"]), type: "PDF", size: ri(90, 1800) + " KB", at: NOW - ri(2, 120) * 864e5, by: pick([ME.name, "Ana Lopez", "Dev Patel"]) }));
+  const ev = { Speed: 0, Brake: 0, Turn: 0, Accelerate: 0, PanicButton: 0, Shock: 0, SevereShock: 0 };
+  return { drivers, vehicles, devices, trips, events, ifta, fuel, users, docs, trend: Array.from({ length: 16 }, () => rf(97.4, 99.9)), trendDa: Array.from({ length: 16 }, () => rf(97.8, 99.2)), evc: { Speeding: 487, "Harsh Braking": 3, "Harsh Cornering": 2, Acceleration: 0, "Driver SOS": 8, Impact: 17, "Severe Impact": 0 } };
+}
+const db = () => { const R = ST.role; if (!DB[R.id]) DB[R.id] = R.kind === "ins" ? buildIns(R) : buildFm(R); return DB[R.id]; };
+
+/* ============================================================ badges */
+const BC = { LOW: ["#A3E635", "rgba(163,230,53,.12)"], MEDIUM: ["#FBBF24", "rgba(251,191,36,.12)"], HIGH: ["#F43F5E", "rgba(244,63,94,.14)"], ACTIVE: ["#A3E635", "rgba(163,230,53,.12)"], INACTIVE: ["#94A3B8", "rgba(148,163,184,.12)"], ONLINE: ["#A3E635", "rgba(163,230,53,.12)"], OFFLINE: ["#94A3B8", "rgba(148,163,184,.12)"], COMPLETED: ["#22D3EE", "rgba(34,211,238,.12)"], STARTED: ["#A3E635", "rgba(163,230,53,.12)"], IMPACT: ["#FB923C", "rgba(251,146,60,.14)"], "SEVERE IMPACT": ["#F43F5E", "rgba(244,63,94,.15)"], APPROVED: ["#A3E635", "rgba(163,230,53,.12)"], UPLOADED: ["#60A5FA", "rgba(96,165,250,.12)"], REJECTED: ["#F43F5E", "rgba(244,63,94,.14)"], YES: ["#A3E635", "rgba(163,230,53,.12)"], NO: ["#F43F5E", "rgba(244,63,94,.14)"], EXCELLENT: ["#A3E635", "rgba(163,230,53,.12)"], MILD: ["#FBBF24", "rgba(251,191,36,.12)"], MODERATE: ["#FB923C", "rgba(251,146,60,.14)"], SEVERE: ["#F43F5E", "rgba(244,63,94,.14)"], MOVING: ["#A3E635", "rgba(163,230,53,.12)"], PARKED: ["#FBBF24", "rgba(251,191,36,.12)"] };
+const bdg = (t, dot = false) => { const k = String(t).toUpperCase(); const c = BC[k] || (evInfo(t) && EVT.some(e => e[0] === t) ? [evInfo(t)[1], evInfo(t)[1] + "22"] : ["#B9C5DA", "rgba(255,255,255,.06)"]); return `<span class="bdg" style="color:${c[0]};background:${c[1]}">${dot ? `<span style="width:6px;height:6px;border-radius:50%;background:${c[0]}"></span>` : ""}${esc(k)}</span>`; };
+const scoreColor = s => s >= 90 ? "#A3E635" : s >= 80 ? "#FBBF24" : s > 0 ? "#F43F5E" : "#7D8BA5";
+
+/* ============================================================ state + router */
+const ST = { role: null, stack: [], tab: null, range: { label: "Last 31 days", days: 31 }, popup: false, sheet: null };
+const L = {}; // per-list state
+const LS = id => (L[id] = L[id] || { q: "", f: {}, sort: null, page: 1, view: "cards", open: {}, hide: {} });
+const cur = () => ST.stack[ST.stack.length - 1];
+function go(s, p) { ST.stack.push({ s, p }); render(true); }
+function back() { if (ST.stack.length > 1) { ST.stack.pop(); render(true); } }
+function root(s) { ST.stack = [{ s }]; ST.tab = s; render(true); }
+
+const TABS = {
+  ins: [["dashboard", "Dashboard", "home"], ["fleets", "Fleets", "truck"], ["devices", "Devices", "router"], ["trips", "Trips", "route"], ["fnol", "FNOL", "alert"], ["users", "User Management", "users"], ["reports", "Reports", "chart"], ["settings", "Settings", "settings"], ["support", "Support", "support"], ["help", "Help Center", "help"]],
+  fm: [["dashboard", "Dashboard", "home"], ["tracking", "Fleet Tracking", "nav"], ["vehicles", "Vehicles", "truck"], ["devices", "Devices", "router"], ["drivers", "Drivers", "user"], ["trips", "Trips", "route"], ["events", "Events", "alert"], ["ifta", "IFTA", "ifta"], ["users", "User Management", "users"], ["reports", "Reports", "chart"], ["docs", "Document Centre", "folder"], ["apps", "Connected Apps", "apps"], ["settings", "Settings", "settings"], ["support", "Support", "support"], ["help", "Help Center", "help"]],
+};
+const NAV = { ins: [["dashboard", "Dashboard", "home"], ["fleets", "Fleets", "truck"], ["fnol", "FNOL", "alert"], ["trips", "Trips", "route"], ["more", "More", "grid"]], fm: [["dashboard", "Dashboard", "home"], ["tracking", "Live", "nav"], ["vehicles", "Vehicles", "truck"], ["events", "Events", "alert"], ["more", "More", "grid"]] };
+const tabTitle = s => (TABS[ST.role.kind].find(t => t[0] === s) || [s, s])[1];
+
+/* ============================================================ shells */
+function headTab(title, sub) {
+  const R = ST.role;
+  return `<div class="head"><div class="row" style="gap:10px">
+    <div class="grow"><div style="font-size:22px;font-weight:800;letter-spacing:-.4px" class="ell">${title}</div>
+    <div class="row tap" style="gap:5px;margin-top:2px" onclick="openRoles()"><span style="font-size:11.5px;font-weight:700;color:var(--li)" class="ell">${R.org}</span><span class="mut" style="font-size:11.5px;white-space:nowrap">· ${R.role}</span>${ic("down", 14, "#7D8BA5", 2.4)}</div>${sub ? `<div class="mut" style="font-size:11.5px;margin-top:2px">${sub}</div>` : ""}</div>
+    <div class="ib" onclick="openNotifs()">${ic("bell", 19, "#C9D4E8")}<span class="dot"></span></div>
+    <div class="tap" onclick="go('profile')">${avatar(initials(ME.name), 40, "linear-gradient(135deg,#22D3EE,#6366F1)")}</div>
+  </div></div>`;
+}
+function headBack(title, sub, right = "") {
+  return `<div class="head"><div class="row" style="gap:10px"><div class="ib" onclick="back()">${ic("back", 20, "#C9D4E8", 2.2)}</div><div class="grow"><div style="font-size:16.5px;font-weight:800" class="ell">${title}</div>${sub ? `<div class="mut ell" style="font-size:11.5px">${sub}</div>` : ""}</div>${right}</div></div>`;
+}
+function navBar() {
+  const k = ST.role.kind, active = NAV[k].some(n => n[0] === ST.tab) ? ST.tab : "more";
+  const pend = k === "ins" ? db().fnol.filter(e => !e.decision).length : 0;
+  return `<div class="nav">${NAV[k].map(([s, l, i]) => `<button class="${s === active ? "on" : ""}" onclick="root('${s}')"><span class="ic">${ic(i, 21)}</span>${l}${s === "fnol" && pend ? `<span class="nb">${pend}</span>` : ""}</button>`).join("")}</div>`;
+}
+
+/* ============================================================ generic list (every portal column on compact cards) */
+// col: {k,l,v(row)->raw, d(row)->html (display), flt:'t'|'dd'|'date', opts:[], w:true (wide field)}
+function listView(id, cfg) {
+  const st = LS(id);
+  const rows = filtered(id, cfg);
+  const pages = Math.max(1, Math.ceil(rows.length / cfg.size));
+  if (st.page > pages) st.page = pages;
+  const shown = rows.slice((st.page - 1) * cfg.size, st.page * cfg.size);
+  const nf = Object.values(st.f).filter(Boolean).length;
+  const af = Object.entries(st.f).filter(([, v]) => v).map(([k, v]) => { const c = cfg.cols.find(c => c.k === k); return `<span onclick="clearF('${id}','${k}')">${c ? c.l : k}: ${esc(v)} ${ic("x", 12, "currentColor", 2.6)}</span>`; }).join("");
+  const vis = cfg.cols.filter(c => !st.hide[c.k]);
+  let body;
+  if (!rows.length) body = `<div class="card empty"><div class="e">${ic(cfg.emptyIcon || "search", 30, "#5B6880")}</div><div style="font-weight:800;color:var(--ink)">${cfg.empty || "No results"}</div><div style="font-size:12.5px;margin-top:4px">${nf || st.q ? "Try clearing the search or filters." : ""}</div></div>`;
+  else if (st.view === "table") body = `<div class="tbl"><table><tr>${vis.map(c => `<th>${c.l}</th>`).join("")}</tr>${shown.map(r => `<tr ${cfg.open ? `onclick="${cfg.open(r)}" style="cursor:pointer"` : ""}>${vis.map(c => `<td>${c.d ? c.d(r) : esc(c.v(r))}</td>`).join("")}</tr>`).join("")}</table></div>`;
+  else body = shown.map(r => cardOf(id, cfg, r, vis)).join("");
+  return `
+  ${cfg.noTools ? "" : `<div class="tools">
+    <div class="search">${ic("search", 18)}<input placeholder="${cfg.ph || "Search"}" value="${esc(st.q)}" oninput="LS('${id}').q=this.value;LS('${id}').page=1;redrawList('${id}')"></div>
+    ${cfg.cols.some(c => c.flt) ? `<div class="tb" onclick="openFilter('${id}')">${ic("filter", 19, "#C9D4E8", 2.2)}${nf ? `<span class="n">${nf}</span>` : ""}</div>` : ""}
+    <div class="tb" onclick="openMenu('${id}')">${ic("dots", 20, "#C9D4E8", 3)}</div>
+  </div>`}
+  ${af ? `<div class="afil">${af}</div>` : ""}
+  <div class="lmeta"><span>${rows.length ? `Showing ${(st.page - 1) * cfg.size + 1}–${Math.min(st.page * cfg.size, rows.length)} of ${num(rows.length)}` : "0 entries"}${st.sort ? ` · ${cfg.cols.find(c => c.k === st.sort.k).l} ${st.sort.dir > 0 ? "↑" : "↓"}` : ""}</span>
+    <span class="row" style="gap:6px"><span class="tap" onclick="setView('${id}','cards')" style="color:${st.view === "cards" ? "var(--cy)" : "var(--mut2)"}">${ic("cards", 17)}</span><span class="tap" onclick="setView('${id}','table')" style="color:${st.view === "table" ? "var(--cy)" : "var(--mut2)"}">${ic("table", 17)}</span></span></div>
+  <div>${body}</div>
+  ${pages > 1 ? `<div class="pager"><button ${st.page <= 1 ? "disabled" : ""} onclick="LS('${id}').page--;redrawList('${id}')">${ic("back", 18)}</button><span>Page ${st.page} of ${pages}</span><button ${st.page >= pages ? "disabled" : ""} onclick="LS('${id}').page++;redrawList('${id}')">${ic("chev", 18)}</button></div>` : ""}`;
+}
+function cardOf(id, cfg, r, vis) {
+  const st = LS(id), open = st.open[r._i], c = cfg.card(r);
+  const fields = vis.filter(x => !(cfg.inHead || []).includes(x.k));
+  const showN = cfg.show || 4, list = open ? fields : fields.slice(0, showN);
+  return `<div class="card li fade-in" ${cfg.open ? `onclick="${cfg.open(r)}"` : ""}>
+    <div class="li-top">${c.icon}<div class="grow"><div class="li-t ell">${c.t}</div><div class="li-s ell">${c.s || ""}</div></div><div class="li-m">${c.m || ""}</div></div>
+    ${list.length ? `<div class="kv">${list.map(x => `<div class="${x.w ? "w" : ""}"><i>${x.l}</i><b>${x.d ? x.d(r) : esc(x.v(r))}</b></div>`).join("")}</div>` : ""}
+    ${c.extra || ""}
+    ${fields.length > showN ? `<button class="more" onclick="event.stopPropagation();LS('${id}').open[${r._i}]=!LS('${id}').open[${r._i}];redrawList('${id}')">${open ? "Show less" : `Show all ${fields.length} fields`} ${ic(open ? "up2" : "down", 14, "currentColor", 2.4)}</button>` : ""}
+  </div>`;
+}
+function filtered(id, cfg) {
+  const st = LS(id); let rows = cfg.rows();
+  const q = st.q.trim().toLowerCase();
+  if (q) rows = rows.filter(r => cfg.cols.some(c => String(c.v(r) ?? "").toLowerCase().includes(q)));
+  for (const [k, v] of Object.entries(st.f)) { if (!v) continue; const c = cfg.cols.find(c => c.k === k); if (!c) continue; rows = rows.filter(r => c.flt === "dd" ? String(c.v(r)).toUpperCase() === String(v).toUpperCase() : c.flt === "date" ? sameDay(c.raw ? c.raw(r) : 0, v) : String(c.v(r) ?? "").toLowerCase().includes(String(v).toLowerCase())); }
+  if (st.sort) { const c = cfg.cols.find(c => c.k === st.sort.k); const val = r => c.raw ? c.raw(r) : c.v(r); rows = rows.slice().sort((a, b) => { const x = val(a), y = val(b); return (typeof x === "number" && typeof y === "number" ? x - y : String(x).localeCompare(String(y), undefined, { numeric: true })) * st.sort.dir; }); }
+  return rows;
+}
+const LISTS = {};
+function redrawList(id) { const el = $("L_" + id); if (el) { el.innerHTML = listView(id, LISTS[id]); const inp = el.querySelector(".search input"); if (inp && document.activeElement?.tagName !== "INPUT") { } } }
+function mountList(id, cfg) { LISTS[id] = cfg; return `<div id="L_${id}">${listView(id, cfg)}</div>`; }
+// keep focus while typing: re-render only results below the search box
+const _rl = redrawList;
+redrawList = function (id) { const el = $("L_" + id); if (!el) return; const inp = el.querySelector(".search input"), had = document.activeElement === inp, pos = inp ? inp.selectionStart : 0; _rl(id); if (had) { const n = $("L_" + id).querySelector(".search input"); n.focus(); n.setSelectionRange(pos, pos); } };
+function setView(id, v) { LS(id).view = v; redrawList(id); }
+function clearF(id, k) { delete LS(id).f[k]; LS(id).page = 1; redrawList(id); }
+
+/* list sheets: filter, menu (sort / columns / export) */
+function openFilter(id) {
+  const cfg = LISTS[id], st = LS(id);
+  sheet("Filters", cfg.cols.filter(c => c.flt).map(c => `<div class="fld"><label>${c.l}</label>${c.flt === "dd" ? `<div class="chips" style="flex-wrap:wrap">${["", ...c.opts].map(o => `<span class="chip ${String(st.f[c.k] || "") === o ? "on" : ""}" onclick="this.parentNode.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));this.classList.add('on');this.parentNode.dataset.v='${o}'">${o || "All"}</span>`).join("")}</div>` : c.flt === "date" ? `<input class="inp" type="date" data-k="${c.k}" value="${st.f[c.k] || ""}">` : `<input class="inp" data-k="${c.k}" placeholder="Search ${c.l.toLowerCase()}" value="${esc(st.f[c.k] || "")}">`}</div>`).join("") +
+    `<div class="row" style="gap:10px;margin-top:6px"><button class="btn gh" style="flex:1" onclick="LS('${id}').f={};LS('${id}').page=1;closeSheet();redrawList('${id}')">Clear all</button><button class="btn pri" style="flex:1.4" onclick="applyFilter('${id}')">Apply</button></div>`, `filters_${id}`);
+  // tag dropdown containers with their key
+  const sb = document.querySelector(".sheet .sb"); cfg.cols.filter(c => c.flt === "dd").forEach((c, i) => { const box = sb.querySelectorAll(".chips")[i]; if (box) { box.dataset.k = c.k; box.dataset.v = st.f[c.k] || ""; } });
+}
+function applyFilter(id) {
+  const st = LS(id), sb = document.querySelector(".sheet .sb");
+  sb.querySelectorAll("input[data-k]").forEach(i => st.f[i.dataset.k] = i.value.trim());
+  sb.querySelectorAll(".chips[data-k]").forEach(b => st.f[b.dataset.k] = b.dataset.v);
+  st.page = 1; closeSheet(); redrawList(id);
+}
+function openMenu(id) {
+  const cfg = LISTS[id];
+  sheet(cfg.title || "List options", `
+    ${[["sort", "Sort", "Choose a column and direction"], ["cols", "Manage columns", "Show or hide fields on the cards"], ...(cfg.noExport ? [] : [["export", "Export", "XLSX or CSV · this page or all"]])].map(([k, t, s]) => `<div class="opt" onclick="${k === "sort" ? `openSort('${id}')` : k === "cols" ? `openCols('${id}')` : `openExport('${id}')`}"><div class="kic" style="background:rgba(34,211,238,.1)">${ic(k, 18, "#22D3EE")}</div><div class="grow"><div>${t}</div><div class="mut" style="font-size:12px;font-weight:500">${s}</div></div>${ic("chev", 18, "#5B6880")}</div>`).join("")}
+    ${(cfg.actions || []).map(a => `<div class="opt" onclick="closeSheet();${a.on}"><div class="kic" style="background:rgba(163,230,53,.1)">${ic(a.i, 18, "#A3E635")}</div><div class="grow">${a.t}</div>${ic("chev", 18, "#5B6880")}</div>`).join("")}`);
+}
+function openSort(id) {
+  const cfg = LISTS[id], st = LS(id);
+  sheet("Sort by", cfg.cols.filter(c => !c.nosort).map(c => { const on = st.sort && st.sort.k === c.k; return `<div class="opt" onclick="LS('${id}').sort=${on && st.sort.dir < 0 ? `{k:'${c.k}',dir:1}` : on ? "null" : `{k:'${c.k}',dir:-1}`};closeSheet();redrawList('${id}')"><div class="grow">${c.l}</div>${on ? `<span class="bdg" style="color:#22D3EE;background:rgba(34,211,238,.12)">${st.sort.dir > 0 ? "ASC ↑" : "DESC ↓"}</span>` : `<span class="mut" style="font-size:12px">tap to sort</span>`}</div>`; }).join(""));
+}
+function openCols(id) {
+  const cfg = LISTS[id], st = LS(id);
+  sheet("Manage columns", cfg.cols.map(c => `<div class="opt" onclick="const s=LS('${id}');s.hide['${c.k}']=!s.hide['${c.k}'];this.querySelector('.cb').classList.toggle('on');redrawList('${id}')"><span class="cb ${st.hide[c.k] ? "" : "on"}">${ic("check", 14, "#04202A", 3)}</span><div class="grow">${c.l}</div></div>`).join("") + `<button class="btn gh" style="width:100%;margin-top:10px" onclick="LS('${id}').hide={};closeSheet();redrawList('${id}')">Show all columns</button>`);
+}
+function openExport(id) {
+  const cfg = LISTS[id];
+  sheet("Export", ["Export Current Page (XLSX)", "Export Current Page (CSV)", "Export All (XLSX)", "Export All (CSV)"].map(t => `<div class="opt" onclick="closeSheet();toast('${(cfg.file || "DronaAIm_export")}.${t.includes("CSV") ? "csv" : "xlsx"} saved to Downloads')"><div class="kic" style="background:rgba(163,230,53,.1)">${ic("export", 18, "#A3E635")}</div><div class="grow">${t}</div></div>`).join(""));
+}
+
+/* ============================================================ sheets / dialogs / toast */
+function sheet(title, html, key) {
+  closeSheet(true);
+  const scr = $("screen");
+  scr.insertAdjacentHTML("beforeend", `<div class="scrim" id="scrim" onclick="closeSheet()"></div><div class="sheet" id="sheet"><div class="grab"></div><div class="sh"><h3>${title}</h3><div class="ib" style="width:34px;height:34px;border-radius:11px" onclick="closeSheet()">${ic("x", 17, "#C9D4E8", 2.2)}</div></div><div class="sb">${html}</div></div>`);
+  requestAnimationFrame(() => { $("scrim").classList.add("show"); $("sheet").classList.add("show"); });
+}
+function dialog(html) {
+  closeSheet(true);
+  $("screen").insertAdjacentHTML("beforeend", `<div class="scrim" id="scrim"></div><div class="dlg" id="sheet">${html}</div>`);
+  requestAnimationFrame(() => { $("scrim").classList.add("show"); $("sheet").classList.add("show"); });
+}
+function closeSheet(now) {
+  const s = $("sheet"), c = $("scrim"); if (!s) return;
+  if (now) { s.remove(); c && c.remove(); return; }
+  s.classList.remove("show"); c && c.classList.remove("show"); setTimeout(() => { s.remove(); c && c.remove(); }, 260);
+}
+let tt; function toast(t) { let el = $("toast"); if (!el) { $("screen").insertAdjacentHTML("beforeend", `<div class="toast" id="toast"></div>`); el = $("toast"); } el.textContent = t; el.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => el.classList.remove("show"), 2200); }
+
+/* ============================================================ map art */
+function mapArt(w, h, extra = "") {
+  let roads = "";
+  for (let x = -20; x < w + 40; x += 58) roads += `<path d="M${x} -10 L${x + 30} ${h + 10}" stroke="#1B2943" stroke-width="6"/>`;
+  for (let y = 20; y < h + 40; y += 64) roads += `<path d="M-10 ${y} L${w + 10} ${y - 24}" stroke="#1B2943" stroke-width="6"/>`;
+  return `<svg width="${w}" height="${h}" style="position:absolute;left:0;top:0;display:block"><rect width="${w}" height="${h}" fill="#0B1324"/>
+  <path d="M-20 ${h * .74} C ${w * .25} ${h * .64}, ${w * .45} ${h * .88}, ${w + 20} ${h * .72} L ${w + 20} ${h * .82} C ${w * .5} ${h * .97}, ${w * .2} ${h * .76}, -20 ${h * .86}Z" fill="#08223A"/>
+  <rect x="${w * .58}" y="${h * .12}" width="${w * .26}" height="${h * .1}" rx="10" fill="#0D2230" transform="rotate(-12 ${w * .7} ${h * .17})"/>
+  <rect x="${w * .06}" y="${h * .42}" width="${w * .2}" height="${h * .08}" rx="10" fill="#0D2230" transform="rotate(-12 ${w * .16} ${h * .46})"/>
+  ${roads}
+  <path d="M-10 ${h * .36} C ${w * .3} ${h * .3}, ${w * .6} ${h * .44}, ${w + 10} ${h * .3}" stroke="#243656" stroke-width="10" fill="none"/>
+  <path d="M${w * .46} -10 C ${w * .5} ${h * .3}, ${w * .36} ${h * .6}, ${w * .5} ${h + 10}" stroke="#243656" stroke-width="10" fill="none"/>
+  <text x="${w * .62}" y="${h * .33}" font-size="10" fill="#3F5375" font-family="Manrope" font-weight="800" transform="rotate(-8 ${w * .62} ${h * .33})">I-35 N</text>
+  ${extra}</svg>`;
+}
+const pin = (x, y, c, rot = 0, glow = true, sel = false, click = "") => `<g transform="translate(${x} ${y})" ${click ? `onclick="${click}" style="cursor:pointer"` : ""}>${glow ? `<circle r="15" fill="${c}" opacity=".16"/>` : ""}${sel ? `<circle r="20" fill="none" stroke="${c}" stroke-width="2" opacity=".8"/>` : ""}<circle r="8" fill="${c}" stroke="#0B1324" stroke-width="2.5"/><path d="M0 -4.5 L3.4 3.2 L0 1.6 L-3.4 3.2Z" fill="#0B1324" transform="rotate(${rot})"/></g>`;
+const videoBox = (h, label, speed, ts) => `<div style="height:${h}px;border-radius:20px;overflow:hidden;position:relative;background:linear-gradient(180deg,#2B3A5A 0%,#3A4B6C 42%,#1D2433 43%,#0D1220 100%)">
+  <svg width="100%" height="${h}" viewBox="0 0 328 ${h}" preserveAspectRatio="none" style="position:absolute"><path d="M164 ${h * .43} L30 ${h} M164 ${h * .43} L298 ${h}" stroke="#6B7A99" stroke-width="2"/><path d="M164 ${h * .43} L164 ${h}" stroke="#E9C46A" stroke-width="3" stroke-dasharray="12 10"/><rect x="134" y="${h * .36}" width="60" height="26" rx="6" fill="#56627F"/><rect x="141" y="${h * .36 + 5}" width="46" height="10" rx="3" fill="#2A3550"/></svg>
+  <div style="position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(0,0,0,.65))"></div>
+  <span style="position:absolute;left:12px;top:12px;background:rgba(0,0,0,.55);font-size:11px;font-weight:800;padding:5px 9px;border-radius:8px"><span style="color:var(--re)">●</span> ${label}</span>
+  <div class="tap" onclick="toast('Playing dashcam clip (demo)')" style="position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:rgba(255,255,255,.18);backdrop-filter:blur(6px);display:grid;place-items:center;border:1px solid rgba(255,255,255,.35)">${ic("play", 22, "#fff")}</div>
+  <div class="row" style="position:absolute;left:12px;right:12px;bottom:10px;font-size:11.5px;font-weight:800"><span>${ts} · ${speed} mph</span><span class="grow"></span><span class="mut">0:12 / 0:30</span></div></div>`;
+const kvBox = (items, cols = 2) => `<div style="display:grid;grid-template-columns:repeat(${cols},1fr);gap:8px">${items.map(([l, v, i]) => `<div class="card" style="padding:10px 11px;border-radius:15px;min-width:0"><div class="row" style="gap:5px">${i ? ic(i, 13, "#7D8BA5") : ""}<span style="font-size:9.5px;font-weight:800;letter-spacing:.5px;color:var(--mut2)">${l.toUpperCase()}</span></div><div class="ell" style="font-size:12.5px;font-weight:700;margin-top:3px">${v}</div></div>`).join("")}</div>`;
+const statRow = items => `<div class="row" style="gap:8px">${items.map(([v, l, c]) => `<div style="flex:1;background:#121C31;border:1px solid var(--line);border-radius:14px;padding:9px 4px;text-align:center;min-width:0"><div style="font-size:15.5px;font-weight:800;${c ? `color:${c}` : ""}" class="ell">${v}</div><div class="mut" style="font-size:10px;font-weight:700;margin-top:1px">${l}</div></div>`).join("")}</div>`;
+const meter = (l, v, max, c) => `<div class="row" style="gap:10px;margin-top:9px"><span style="font-size:12px;font-weight:600;width:118px" class="ell">${l}</span><div class="grow" style="height:7px;border-radius:7px;background:rgba(255,255,255,.06)"><div style="height:7px;border-radius:7px;width:${Math.max(2, v / Math.max(1, max) * 100)}%;background:${c}"></div></div><span style="font-size:12px;font-weight:800;width:34px;text-align:right">${v}</span></div>`;
+const ttlCard = (t, right, body, style = "") => `<div class="card pad" style="margin-top:12px;${style}"><div class="row" style="justify-content:space-between;margin-bottom:10px"><span class="h2">${t}</span>${right || ""}</div>${body}</div>`;
+
+/* ============================================================ SCREENS */
+const SCR = {};
+
+/* ---------- login ---------- */
+let showPw = false;
+SCR.login = () => ({ full: true, body: `
+<div style="position:absolute;inset:0;overflow:hidden;pointer-events:none">
+  <div style="position:absolute;width:420px;height:420px;border-radius:50%;left:-140px;top:-160px;background:radial-gradient(circle,rgba(34,211,238,.25),transparent 65%)"></div>
+  <div style="position:absolute;width:360px;height:360px;border-radius:50%;right:-160px;top:260px;background:radial-gradient(circle,rgba(99,102,241,.22),transparent 65%)"></div>
+</div>
+<div class="content" style="padding:20px 24px 30px;position:relative">
+  <div class="row fade-in" style="gap:12px;margin-top:22px">
+    <div style="width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,#22D3EE,#6366F1);display:grid;place-items:center;box-shadow:0 10px 30px rgba(34,211,238,.35)"><div style="width:22px;height:22px;border-radius:6px;background:#070B16;display:grid;place-items:center"><div style="width:9px;height:9px;border-radius:2px;background:#A3E635"></div></div></div>
+    <div><div style="font-size:23px;font-weight:800;letter-spacing:-.4px">Drona<span style="color:var(--li)">AI</span>m</div><div class="mut" style="font-size:12px;font-weight:600">Fleet risk intelligence</div></div>
+  </div>
+  <div class="fade-in" style="margin-top:46px;animation-delay:.05s"><div style="font-size:30px;font-weight:800;letter-spacing:-.8px;line-height:1.1">Welcome back</div><div class="mut" style="font-size:14px;margin-top:6px">Sign in to access your fleet dashboard</div></div>
+  <div class="fade-in" style="margin-top:28px;animation-delay:.1s">
+    <div class="fld"><label>Email address</label><div class="search" style="height:52px">${ic("mail", 18)}<input id="em" value="${ME.email}" placeholder="name@company.com"></div></div>
+    <div class="fld"><label>Password</label><div class="search" style="height:52px">${ic("lock", 18)}<input id="pw" type="${showPw ? "text" : "password"}" value="demo-password" placeholder="Password"><span class="tap" onclick="showPw=!showPw;$('pw').type=showPw?'text':'password';this.innerHTML=ic(showPw?'eyeoff':'eye',19)">${ic("eye", 19)}</span></div></div>
+    <div class="row" style="justify-content:space-between;margin:4px 0 22px"><span class="row tap" style="gap:8px;font-size:13px;font-weight:600" onclick="this.querySelector('.cb').classList.toggle('on')"><span class="cb on">${ic("check", 14, "#04202A", 3)}</span>Remember me</span><span class="link" onclick="go('forgot')">Forgot password?</span></div>
+    <button class="btn pri" style="width:100%;height:54px;font-size:15px" onclick="doLogin(this)">Log in ${ic("chev", 18, "#fff", 2.6)}</button>
+    <div class="row" style="gap:10px;margin-top:22px;padding:12px;border-radius:16px;background:rgba(250,204,21,.08);border:1px solid rgba(250,204,21,.25);align-items:flex-start">${ic("info", 18, "#FACC15")}<div style="font-size:11.5px;line-height:1.5;color:#E9DFA6">A password update is required for users who have not logged in since 24 June 2026. Use <b>Forgot password</b>, or contact <b>hello@dronaaim.ai</b>.</div></div>
+  </div>
+  <div class="mut2" style="text-align:center;font-size:11px;margin-top:24px">Prototype · demo data · v1.0</div>
+</div>` });
+function doLogin(b) { b.innerHTML = `<span style="width:18px;height:18px;border-radius:50%;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spin .7s linear infinite;display:inline-block"></span> Signing in…`; setTimeout(() => { ST.stack = [{ s: "roles" }]; render(true); }, 700); }
+SCR.forgot = () => ({ full: true, head: headBack("Reset password", "We'll email you a reset link"), body: `<div class="content" style="padding:10px 22px">
+  <div class="card pad" style="margin-top:14px;text-align:center;padding:26px 18px"><div style="width:72px;height:72px;border-radius:24px;margin:0 auto 14px;background:rgba(34,211,238,.12);display:grid;place-items:center">${ic("lock", 32, "#22D3EE")}</div><div style="font-size:18px;font-weight:800">Forgot your password?</div><div class="mut" style="font-size:13px;margin-top:6px;line-height:1.5">Enter the email you use for DronaAIm. We will send a link to set a new password.</div></div>
+  <div class="fld" style="margin-top:18px"><label>Email address</label><input class="inp" style="height:52px" value="${ME.email}"></div>
+  <button class="btn pri" style="width:100%;height:52px" onclick="toast('Reset link sent (demo)');setTimeout(back,900)">Submit</button>
+  <button class="btn gh" style="width:100%;margin-top:10px" onclick="back()">Back to login</button></div>` });
+
+/* ---------- choose role ---------- */
+SCR.roles = () => ({ full: true, body: `<div class="content" style="padding:24px 20px 30px">
+  <div class="fade-in row" style="gap:14px;margin-top:10px">${avatar(initials(ME.name), 56, "linear-gradient(135deg,#22D3EE,#6366F1)")}<div><div style="font-size:24px;font-weight:800;letter-spacing:-.5px">Hi, ${ME.first} 👋</div><div class="mut" style="font-size:12.5px">${ME.email}</div><div class="mut" style="font-size:12.5px">${ME.phone}</div></div></div>
+  <div style="font-size:15px;font-weight:800;margin:28px 2px 4px">Choose a role</div>
+  <div class="mut" style="font-size:12.5px;margin:0 2px 14px">Your account has 3 roles. The role decides which tabs and whose data you see. You can switch any time from the organisation name at the top.</div>
+  ${ROLES.map((r, i) => roleCard(r, i)).join("")}
+</div>` });
+function roleCard(r, i, compact) {
+  const ins = r.kind === "ins";
+  const stats = ins ? [`${r.n} fleets`, "FNOL review", "Risk scoring"] : ["48 vehicles", "27 drivers", "Live tracking"];
+  return `<div class="card tap fade-in" style="padding:15px;margin-bottom:12px;animation-delay:${i * .06}s;position:relative;overflow:hidden;${ST.role && ST.role.id === r.id ? "border-color:rgba(34,211,238,.6)" : ""}" onclick="pickRole('${r.id}')">
+    <div style="position:absolute;right:-40px;top:-40px;width:130px;height:130px;border-radius:50%;background:radial-gradient(circle,${ins ? "rgba(167,139,250,.22)" : "rgba(163,230,53,.18)"},transparent 65%)"></div>
+    <div class="row" style="gap:12px"><div style="width:46px;height:46px;border-radius:15px;background:${ins ? "rgba(167,139,250,.14)" : "rgba(163,230,53,.12)"};display:grid;place-items:center">${ic(ins ? "shield" : "truck", 23, ins ? "#A78BFA" : "#A3E635")}</div>
+    <div class="grow"><div style="font-size:15px;font-weight:800" class="ell">${r.org}</div><div style="font-size:12px;font-weight:700;color:${ins ? "#A78BFA" : "#A3E635"}">${r.role}</div></div>${bdg("ACTIVE", true)}</div>
+    ${compact ? "" : `<div class="mut" style="font-size:12px;margin-top:10px">${r.blurb}</div><div class="row" style="gap:6px;margin-top:10px;flex-wrap:wrap">${stats.map(s => `<span class="chip" style="cursor:default">${s}</span>`).join("")}</div>`}
+  </div>`;
+}
+function pickRole(id) {
+  ST.role = ROLES.find(r => r.id === id); closeSheet(true);
+  Object.keys(L).forEach(k => delete L[k]);
+  ST.stack = [{ s: "dashboard" }]; ST.tab = "dashboard"; render(true);
+  setTimeout(integrityPopup, 450);
+}
+function integrityPopup() {
+  const fm = ST.role.kind === "fm";
+  dialog(`<div style="width:60px;height:60px;border-radius:20px;background:rgba(251,146,60,.14);display:grid;place-items:center;margin-bottom:14px">${ic("link", 28, "#FB923C")}</div>
+    <div style="font-size:11px;font-weight:800;letter-spacing:1px;color:var(--or)">FLEET INTEGRITY CHECK</div>
+    <div style="font-size:19px;font-weight:800;margin-top:4px">Action required</div>
+    <div class="mut" style="font-size:13px;line-height:1.55;margin-top:8px">${fm ? `${ST.role.org}: <b style="color:var(--ink)">5 devices</b> are not linked with any vehicle. Please link them to their vehicles.` : `<b style="color:var(--ink)">17 devices</b> have stayed unlinked for more than 24 hours after being removed from a vehicle. Please relink them to keep the inventory in sync.`}</div>
+    <div class="row" style="gap:10px;margin-top:18px"><button class="btn gh" style="flex:1" onclick="closeSheet()">Close</button><button class="btn pri" style="flex:1.5" onclick="closeSheet();go('mapImei')">Map IMEI–VIN</button></div>`);
+}
+function openRoles() { sheet("Switch role", ROLES.map((r, i) => roleCard(r, i, true)).join("")); }
+
+/* ---------- INSURER: dashboard ---------- */
+SCR.dashboard = () => ST.role.kind === "ins" ? insDash() : fmDash();
+function rangeChip() { return `<span class="chip" onclick="openRange()">${ic("calendar", 13)} ${ST.range.label} ▾</span>`; }
+function openRange() {
+  sheet("Date range", [["Today", 1], ["Last 7 days", 7], ["Last 31 days", 31], ["Last 90 days", 90]].map(([l, d]) => `<div class="opt" onclick="ST.range={label:'${l}',days:${d}};closeSheet();render()"><div class="grow">${l}</div>${ST.range.label === l ? ic("check", 18, "#22D3EE", 2.6) : ""}</div>`).join("") +
+    `<div class="row" style="gap:10px;margin-top:12px"><div class="fld grow"><label>From</label><input class="inp" type="date" id="rf" value="2026-11-10"></div><div class="fld grow"><label>To</label><input class="inp" type="date" id="rt" value="2026-12-10"></div></div><button class="btn pri" style="width:100%" onclick="const a=$('rf').value,b=$('rt').value;ST.range={label:a.slice(5).replace('-','/')+' – '+b.slice(5).replace('-','/'),days:Math.round((new Date(b)-new Date(a))/864e5)+1};closeSheet();render()">Apply</button>`);
+}
+function insDash() {
+  const D = db(), k = D.kpi, al = D.fnol.filter(e => !e.decision).slice(0, 5);
+  return { head: `<div class="head"><div class="row" style="gap:12px">${avatar(initials(ME.name), 42, "linear-gradient(135deg,#22D3EE,#6366F1)")}<div class="grow"><div class="mut" style="font-size:12px;font-weight:600">Good afternoon,</div><div style="font-size:17px;font-weight:800">${ME.first}</div><div class="row tap" style="gap:4px" onclick="openRoles()"><span class="ell" style="font-size:11.5px;font-weight:700;color:var(--li)">${ST.role.org}</span>${ic("down", 13, "#7D8BA5", 2.4)}</div></div><div class="ib" onclick="openNotifs()">${ic("bell", 19, "#C9D4E8")}<span class="dot"></span></div></div></div>`,
+    body: `
+    <div class="card pad" style="position:relative;overflow:hidden">
+      <div style="position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(34,211,238,.22),transparent 65%)"></div>
+      <div class="row" style="justify-content:space-between"><span class="mut" style="font-size:11.5px;font-weight:800;letter-spacing:.7px">FLEET RISK INTELLIGENCE</span>${rangeChip()}</div>
+      <div class="row" style="gap:14px;margin-top:12px">${ring(112, 11, k.score / 100, "#22D3EE", "#A3E635", "rgba(255,255,255,.07)", `<div style="font-size:30px;font-weight:800;letter-spacing:-1px">${k.score}</div><div class="mut" style="font-size:10px;font-weight:800">AVG SAFETY</div>`)}
+        <div class="grow"><div class="bdg" style="background:rgba(163,230,53,.12);color:#A3E635">▲ 0.6 vs last period</div><div style="margin-top:8px">${spark(150, 54, D.trend.slice(-10), "#22D3EE", .35, 2.4, true)}</div><div class="mut" style="font-size:10.5px">Real-time monitoring and predictive risk</div></div></div>
+    </div>
+    ${al.length ? `<div style="margin-top:12px"><div id="car" class="chips" style="scroll-snap-type:x mandatory;gap:10px" onscroll="carDots()">${al.map(e => `<div class="tap" style="flex:none;width:100%;scroll-snap-align:center;border-radius:20px;padding:12px;background:linear-gradient(135deg,rgba(244,63,94,.2),rgba(244,63,94,.05));border:1px solid rgba(244,63,94,.35);display:flex;gap:12px;align-items:center" onclick="go('fnolDetail',${e._i})"><div class="glow" style="width:40px;height:40px;border-radius:13px;background:#F43F5E;display:grid;place-items:center;flex:none">${ic("alert", 20, "#fff", 2.2)}</div><div class="grow"><div style="font-size:13.5px;font-weight:800" class="ell">MAJOR: ${e.type}</div><div style="font-size:11.5px;color:#F9A8B8" class="ell">Vehicle ${e.vehicle} · ${e.fleet} · ${ago(e.ts)}</div></div><span style="background:#fff;color:#0A0F1C;font-weight:800;font-size:11.5px;padding:7px 10px;border-radius:10px;flex:none">View</span></div>`).join("")}</div><div class="row" id="cdots" style="justify-content:center;gap:5px;margin-top:8px">${al.map((_, i) => `<i style="width:${i ? 6 : 16}px;height:6px;border-radius:3px;background:${i ? "#2A3754" : "#F43F5E"};transition:all .2s"></i>`).join("")}</div></div>` : ""}
+    <div class="kpis" style="margin-top:12px">
+      ${[["truck", "Total Fleets", num(k.fleets), "insured", "#22D3EE", "root('fleets')"], ["route", "Total Vehicles", num(k.vehicles), `${num(Math.round(k.vehicles * .92))} active · ${num(k.vehicles - Math.round(k.vehicles * .92))} inactive`, "#A3E635", ""], ["users", "Total Drivers", num(k.drivers), "across fleets", "#A78BFA", ""], ["router", "Assigned Devices", num(k.assigned), `of ${num(k.totDev)} total devices`, "#FB923C", "root('devices')"]].map(([i, l, v, s, c, on]) => `<div class="card kpi ${on ? "tap" : ""}" ${on ? `onclick="${on}"` : ""}><div class="row" style="justify-content:space-between"><div class="kic" style="background:${c}1F">${ic(i, 17, c)}</div>${on ? ic("chev", 16, "#5B6880") : spark(50, 20, [3, 5, 4, 6, 5, 7, 8], c, 0, 1.8)}</div><div class="v">${v}</div><div class="l">${l}</div><div class="s" style="color:${c}">${s}</div></div>`).join("")}
+    </div>
+    <div class="sec"><span class="h2">Portfolio Performance</span><span class="mut" style="font-size:11px;font-weight:700">${ST.range.label}</span></div>
+    ${mountList("dashPort", portfolioCfg(5))}
+    ${ttlCard("Safety Score", `<span class="mut" style="font-size:11px;font-weight:700">${ST.range.label}</span>`, `${line2(316, 130, D.trend, D.trendDa, "#22D3EE", "#7D8BA5", ["11/10", "11/20", "11/30", "12/10"])}
+      <div class="row" style="margin-top:10px;gap:10px"><div class="grow"><div class="row" style="gap:6px"><i style="width:14px;height:3px;border-radius:2px;background:#22D3EE"></i><span class="mut ell" style="font-size:10.5px;font-weight:700">${ST.role.org.split(" ")[0]} avg. fleet score</span></div><div style="font-size:20px;font-weight:800">${dec(D.trend.reduce((a, b) => a + b) / D.trend.length)}</div></div><div class="grow"><div class="row" style="gap:6px"><i style="width:14px;height:0;border-top:2px dashed #7D8BA5"></i><span class="mut" style="font-size:10.5px;font-weight:700">DronaAIm avg. fleet score</span></div><div style="font-size:20px;font-weight:800">${dec(D.trendDa.reduce((a, b) => a + b) / D.trendDa.length)}</div></div></div>`)}
+    ${ttlCard("Recent FNOL Alerts", `<span class="link" onclick="root('fnol')">View all</span>`, D.fnol.slice(0, 3).map(e => `<div class="row tap" style="gap:11px;padding:9px 0;border-top:1px solid var(--line)" onclick="go('fnolDetail',${e._i})"><div style="width:36px;height:36px;border-radius:12px;background:rgba(251,146,60,.14);display:grid;place-items:center">${ic("alert", 18, "#FB923C")}</div><div class="grow"><div style="font-size:13px;font-weight:800">${e.type}</div><div class="mut ell" style="font-size:11.5px">Vehicle ${e.vehicle} · ${e.fleet}</div></div><div style="text-align:right">${bdg("MAJOR")}<div class="mut" style="font-size:10.5px;margin-top:4px">${ago(e.ts)}</div></div></div>`).join(""))}
+    ${ttlCard("Events Breakdown", `<span class="mut" style="font-size:11px;font-weight:700">% of events</span>`, (() => { const t = Object.values(D.ev).reduce((a, b) => a + b, 0); const cols = ["#10b981", "#3b82f6", "#8b5cf6", "#f59e0b", "#ef4444", "#991b1b", "#ec4899"]; const keys = ["Speeding", "Harsh Acceleration", "Harsh Cornering", "Harsh Braking", "Impact", "Severe Impact", "SOS"]; return `<div style="display:flex;height:12px;border-radius:7px;overflow:hidden;gap:2px">${keys.map((x, i) => `<div style="width:${D.ev[x] / t * 100}%;background:${cols[i]};min-width:3px"></div>`).join("")}</div>${keys.map((x, i) => meter(`${x}`, D.ev[x], Math.max(...Object.values(D.ev)), cols[i])).join("")}`; })())}
+    ${ttlCard("Device Compliance", "", `<div class="row" style="gap:16px">${ring(104, 12, k.assigned / k.totDev, "#A3E635", "#22D3EE", "rgba(244,63,94,.25)", `<div style="font-size:21px;font-weight:800">${dec(k.assigned / k.totDev * 100, 1)}%</div><div class="mut" style="font-size:9px;font-weight:800">ASSIGNED RATE</div>`)}<div class="grow">${[["Assigned", k.assigned, "#A3E635"], ["Unassigned", k.totDev - k.assigned, "#F43F5E"]].map(([l, v, c]) => `<div style="padding:10px 12px;border-radius:14px;background:#121C31;margin-bottom:8px"><div class="row" style="gap:6px"><i style="width:8px;height:8px;border-radius:50%;background:${c}"></i><span class="mut" style="font-size:11px;font-weight:700">${l}</span></div><div style="font-size:18px;font-weight:800">${num(v)}</div></div>`).join("")}</div></div>`)}
+    `, fab: true };
+}
+function carDots() { const c = $("car"); if (!c) return; const i = Math.round(c.scrollLeft / c.clientWidth); $("cdots").querySelectorAll("i").forEach((d, k) => { d.style.width = k === i ? "16px" : "6px"; d.style.background = k === i ? "#F43F5E" : "#2A3754"; }); }
+
+function portfolioCfg(size = 10) {
+  return {
+    title: "Portfolio Performance", file: "Portfolio_Performance", size, ph: "Search fleets…", rows: () => db().fleets, inHead: ["name", "score", "risk"], show: 4,
+    open: r => `go('fleetDetail',${r._i})`,
+    card: r => ({ icon: `<div class="li-ic" style="background:#16213A;color:#C9D4E8">${initials(r.name)}</div>`, t: r.name, s: `${num(r.vehicles)} vehicles · ${num(r.drivers)} drivers`, m: `<div class="big" style="color:${scoreColor(r.score)}">${r.score}</div>${bdg(r.risk)}` }),
+    cols: [
+      { k: "name", l: "Fleet", v: r => r.name, flt: "t" }, { k: "score", l: "Score", v: r => r.score, flt: "t" },
+      { k: "miles", l: "Miles", v: r => dec(r.miles), raw: r => r.miles, flt: "t" }, { k: "epm", l: "Events / Mile", v: r => r.epm.toFixed(4), raw: r => r.epm, flt: "t" },
+      { k: "linked", l: "Linked Devices", v: r => r.linked, flt: "t" }, { k: "installed", l: "Installed Devices", v: r => r.installed, flt: "t" },
+      { k: "total", l: "Total Devices", v: r => r.total, flt: "t", d: r => `<span style="color:${r.total >= r.vehicles ? "#A3E635" : r.total === 0 ? "#7D8BA5" : "#FBBF24"}">${r.total}</span>` }, { k: "vehicles", l: "Vehicles", v: r => r.vehicles, flt: "t" },
+      { k: "prov", l: "Device to Provision", v: r => r.prov, flt: "t", d: r => `<span style="color:${r.prov ? "#F43F5E" : "inherit"}">${r.prov}</span>` }, { k: "drivers", l: "Drivers", v: r => r.drivers, flt: "t" },
+      { k: "risk", l: "Risk Class", v: r => r.risk, flt: "dd", opts: ["LOW", "MEDIUM", "HIGH"], d: r => bdg(r.risk) },
+    ],
+  };
+}
+
+/* ---------- INSURER: fleets ---------- */
+SCR.fleets = () => ({ head: headTab("Fleets", `${db().fleets.length} insured fleets`), body: mountList("fleets", {
+  title: "Fleets", file: "Fleets", size: 10, ph: "Search fleet, DOT, policy…", rows: () => db().fleets, inHead: ["name", "score", "pstatus"], show: 4, open: r => `go('fleetDetail',${r._i})`,
+  card: r => ({ icon: `<div class="li-ic" style="background:#16213A;color:#C9D4E8">${initials(r.name)}</div>`, t: r.name, s: `${r.id} · DOT ${r.dot}`, m: `<div class="big" style="color:${scoreColor(r.score)}">${r.score}</div>${bdg(r.pstatus)}` }),
+  cols: [
+    { k: "id", l: "Fleet ID", v: r => r.id, flt: "t" }, { k: "name", l: "Fleet Name", v: r => r.name, flt: "t" }, { k: "dot", l: "DOT", v: r => r.dot, flt: "t" },
+    { k: "created", l: "Fleet Creation Date", v: r => fmtD(r.created), raw: r => r.created, flt: "date" }, { k: "updated", l: "Last Fleet Update", v: r => fmtD(r.updated), raw: r => r.updated, flt: "date" },
+    { k: "policy", l: "Policy No.", v: r => r.policy, flt: "t" }, { k: "pstatus", l: "Policy Status", v: r => r.pstatus, flt: "dd", opts: ["ACTIVE", "INACTIVE"], d: r => bdg(r.pstatus) },
+    { k: "peff", l: "Policy Effective Date", v: r => fmtD(r.peff).replace(/\//g, "-"), raw: r => r.peff, flt: "date" }, { k: "pexp", l: "Policy Expiration Date", v: r => fmtD(r.pexp).replace(/\//g, "-"), raw: r => r.pexp, flt: "date" },
+    { k: "org", l: "Insurance Organization", v: r => r.org, flt: "t", w: true }, { k: "miles", l: "Miles (Last 30 Days)", v: r => dec(r.miles), raw: r => r.miles, flt: "t" }, { k: "score", l: "Fleet Score", v: r => r.score, flt: "t" },
+  ],
+}), fab: true });
+SCR.fleetDetail = p => {
+  const f = db().fleets[p], ch = fleetChildren(ST.role, f), tab = ST.ftab || "veh";
+  const T = { veh: ["Vehicles", ch.vehicles.length], drv: ["Drivers", ch.drivers.length], per: ["Fleet Personnel", ch.personnel.length], trp: ["Trips", db().trips.filter(t => t.fid === f.id).length], doc: ["Documents", ch.docs.length] };
+  const cfgs = {
+    veh: { title: "Vehicles", file: `${f.name}_Vehicles`, size: 6, rows: () => ch.vehicles, inHead: ["id", "status", "score"], show: 4, empty: "No vehicles", emptyIcon: "truck",
+      card: r => ({ icon: `<div class="li-ic" style="background:rgba(34,211,238,.12)">${ic("truck", 20, "#22D3EE")}</div>`, t: r.id, s: `${r.year} ${r.make} ${r.model}`, m: `<div class="big" style="color:${scoreColor(r.score)}">${r.score}</div>${bdg(r.status)}` }),
+      cols: [{ k: "id", l: "Vehicle ID", v: r => r.id, flt: "t" }, { k: "plate", l: "License Plate", v: r => r.plate, flt: "t" }, { k: "vin", l: "VIN", v: r => r.vin, flt: "t" }, { k: "cvid", l: "Custom Vehicle ID", v: r => r.cvid, flt: "t" }, { k: "year", l: "Year", v: r => r.year, flt: "t" }, { k: "make", l: "Make", v: r => r.make, flt: "t" }, { k: "model", l: "Model", v: r => r.model, flt: "t" }, { k: "status", l: "Vehicle Status", v: r => r.status, flt: "dd", opts: ["Active", "Inactive"], d: r => bdg(r.status) }, { k: "prov", l: "Device Provider", v: r => r.prov, flt: "t" }, { k: "dev", l: "Device ID", v: r => r.dev, flt: "t" }, { k: "imei", l: "Device IMEI Number", v: r => r.imei, flt: "t" }, { k: "insOrg", l: "Insurance Organization Name", v: r => r.insOrg, flt: "t", w: true }, { k: "insId", l: "Insurance Organization ID", v: r => r.insId, flt: "t" }, { k: "score", l: "Vehicle Score", v: r => r.score, flt: "t" }, { k: "miles", l: "Total Miles", v: r => num(r.miles) + " Miles", raw: r => r.miles, flt: "t" }, { k: "events", l: "Total Events", v: r => r.events, flt: "t" }] },
+    drv: { title: "Drivers", file: `${f.name}_Drivers`, size: 6, rows: () => ch.drivers, inHead: ["name", "score", "status"], show: 4, empty: "No drivers", emptyIcon: "user",
+      card: r => ({ icon: avatar(initials(r.name), 40, "#26324B"), t: r.name, s: r.id, m: `<div class="big" style="color:${scoreColor(r.score)}">${r.score}</div>${bdg(r.status)}` }),
+      cols: [{ k: "id", l: "Driver ID", v: r => r.id, flt: "t" }, { k: "name", l: "Driver Name", v: r => r.name, flt: "t" }, { k: "score", l: "Driver Score", v: r => r.score, flt: "t" }, { k: "phone", l: "Phone", v: r => r.phone, flt: "t" }, { k: "email", l: "Email", v: r => r.email, flt: "t", w: true }, { k: "veh", l: "Assigned Vehicle", v: r => r.veh, flt: "t" }, { k: "events", l: "Events", v: r => r.events, flt: "t" }, { k: "status", l: "Status", v: r => r.status, flt: "dd", opts: ["Active", "Inactive"], d: r => bdg(r.status) }] },
+    per: { title: "Fleet Personnel", size: 6, rows: () => ch.personnel, inHead: ["name"], show: 4, noExport: false,
+      card: r => ({ icon: avatar(initials(r.name), 40, "#334155"), t: r.name, s: r.role }), cols: [{ k: "name", l: "Name", v: r => r.name, flt: "t" }, { k: "role", l: "Role", v: r => r.role, flt: "t" }, { k: "email", l: "Email", v: r => r.email, flt: "t", w: true }, { k: "phone", l: "Phone", v: r => r.phone, flt: "t" }] },
+    trp: { ...insTripsCfg(() => db().trips.filter(t => t.fid === f.id)), size: 6 },
+    doc: { title: "Documents", file: `${f.name}_Documents`, size: 6, rows: () => ch.docs, inHead: ["name", "status"], show: 4, empty: "No documents found", emptyIcon: "doc",
+      card: r => ({ icon: `<div class="li-ic" style="background:rgba(96,165,250,.12)">${ic("doc", 20, "#60A5FA")}</div>`, t: r.name, s: `${r.type} · ${r.size}`, m: bdg(r.status) }),
+      cols: [{ k: "name", l: "Document Name", v: r => r.name, flt: "t", w: true }, { k: "date", l: "Date", v: r => fmtD(r.date), raw: r => r.date, flt: "date" }, { k: "type", l: "Type", v: r => r.type, flt: "dd", opts: ["PDF", "XLSX"] }, { k: "size", l: "Size", v: r => r.size, flt: "t" }, { k: "status", l: "Status", v: r => r.status, flt: "dd", opts: ["Approved", "Uploaded"], d: r => bdg(r.status) }] },
+  };
+  return { head: headBack("Fleet Details", f.id, `<div class="ib" onclick="openExport('fd_${tab}_${p}')">${ic("export", 18, "#C9D4E8")}</div>`), body: `
+    <div class="card pad" style="position:relative;overflow:hidden"><div style="position:absolute;right:-50px;top:-50px;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle,rgba(34,211,238,.2),transparent 65%)"></div>
+      <div class="row" style="gap:14px">${ring(86, 9, f.score / 100, "#22D3EE", "#A3E635", "rgba(255,255,255,.07)", `<div style="font-size:23px;font-weight:800">${f.score}</div><div class="mut" style="font-size:9px;font-weight:800">FLEET SCORE</div>`)}<div class="grow"><div style="font-size:17px;font-weight:800;line-height:1.2">${f.name}</div><div class="row" style="gap:6px;margin-top:7px">${bdg(f.pstatus)}${bdg(f.risk)}</div></div></div>
+      <div style="margin-top:12px">${statRow([[num(f.vehicles), "Vehicles"], [num(f.drivers), "Drivers"], [num(f.total), "Devices"], [num(Math.round(f.miles)), "Miles"]])}</div></div>
+    <div style="margin-top:10px">${kvBox([["Fleet ID", f.id, "info"], ["Insured ID", f.insured, "shield"], ["DOT", f.dot, "doc"], ["Policy No.", f.policy, "doc"], ["Garage address", f.garage, "pin"], ["Mailing address", f.mailing, "mail"]])}</div>
+    <div class="tabs2" style="margin-top:16px">${Object.entries(T).map(([k, [l, n]]) => `<button class="${tab === k ? "on" : ""}" onclick="ST.ftab='${k}';render()">${l} <span class="mut2">${n}</span></button>`).join("")}</div>
+    ${mountList(`fd_${tab}_${p}`, cfgs[tab])}` };
+};
+
+/* ---------- INSURER: devices ---------- */
+SCR.devices = () => ST.role.kind === "ins" ? { head: headTab("Devices", `${db().devices.length * 10 + 9} devices across fleets`), body: mountList("insDev", {
+  title: "All Devices", file: "Devices", size: 10, ph: "Search device, IMEI, VIN…", rows: () => db().devices, inHead: ["id", "conn", "status"], show: 4,
+  actions: [{ t: "Add Device", i: "plus", on: "addDevice()" }],
+  card: r => ({ icon: `<div class="li-ic" style="background:${r.conn === "Online" ? "rgba(163,230,53,.12)" : "rgba(148,163,184,.1)"};position:relative">${ic("router", 20, r.conn === "Online" ? "#A3E635" : "#94A3B8")}${r.conn === "Online" ? `<span style="position:absolute;right:-2px;top:-2px;width:10px;height:10px;border-radius:50%;background:#A3E635;border:2px solid #111A2E"></span>` : ""}</div>`, t: r.id, s: r.fleet, m: `${bdg(r.conn, true)}<div style="margin-top:4px">${bdg(r.status)}</div>`, extra: `<div class="row tap" style="gap:8px;margin-top:10px;padding:8px;border-radius:12px;background:#121C31" onclick="event.stopPropagation();toast('Device snapshot opened (demo)')"><div style="width:44px;height:30px;border-radius:7px;background:linear-gradient(180deg,#3A4B6C 0 45%,#1D2433 45%)"></div><span style="font-size:11.5px;font-weight:700" class="mut">Device snapshot · tap to expand</span></div>` }),
+  cols: [{ k: "id", l: "Device ID", v: r => r.id, flt: "t" }, { k: "imei", l: "IMEI Number", v: r => r.imei, flt: "t" }, { k: "conn", l: "Connectivity", v: r => r.conn, flt: "dd", opts: ["Online", "Offline"], d: r => bdg(r.conn, true) }, { k: "fleet", l: "Fleet Name", v: r => r.fleet, flt: "t", w: true }, { k: "vin", l: "VIN Linked", v: r => r.vin, flt: "t" }, { k: "ping", l: "Last Status Ping", v: r => fmtDT(r.ping), raw: r => r.ping, flt: "t" }, { k: "loc", l: "Last Location Ping", v: r => r.loc, flt: "t", w: true }, { k: "status", l: "Device Status", v: r => r.status, flt: "dd", opts: ["Active", "Inactive"], d: r => bdg(r.status) }],
+}), fab: true } : fmDevices();
+function addDevice() { sheet("Add device", `<div class="fld"><label>Device ID</label><input class="inp" placeholder="DEV…"></div><div class="fld"><label>IMEI number</label><input class="inp" placeholder="15 digits" inputmode="numeric"></div><div class="fld"><label>Fleet</label><input class="inp" placeholder="Choose fleet"></div><div class="fld"><label>Device provider</label><input class="inp" value="DronaAIm"></div><button class="btn pri" style="width:100%" onclick="closeSheet();toast('Device added (demo only)')">Add device</button>`); }
+
+/* ---------- INSURER: trips ---------- */
+function insTripsCfg(rows) {
+  return { title: "All Trips", file: "Trips", size: 10, ph: "Search trip, fleet, driver…", rows, inHead: ["code", "score"], show: 4, open: r => `go('tripDetail',${r._i})`, empty: "No trips", emptyIcon: "route",
+    card: r => ({ icon: `<div class="li-ic" style="background:${r.end ? "rgba(34,211,238,.12)" : "rgba(163,230,53,.14)"}">${ic("route", 20, r.end ? "#22D3EE" : "#A3E635")}</div>`, t: r.code, s: `${r.driver} · ${r.end ? dur(r.start, r.end) : "in progress"}`, m: `<div class="big" style="color:${scoreColor(r.score)}">${r.score}</div>${bdg(r.end ? "COMPLETED" : "STARTED")}` }),
+    cols: [{ k: "fid", l: "Fleet ID", v: r => r.fid, flt: "t" }, { k: "fleet", l: "Fleet Name", v: r => r.fleet, flt: "t", w: true }, { k: "code", l: "Trip Code", v: r => r.code, flt: "t" }, { k: "driver", l: "Driver", v: r => r.driver, flt: "t" }, { k: "start", l: "Start Date", v: r => fmtDT(r.start), raw: r => r.start, flt: "date" }, { k: "end", l: "End Date", v: r => r.end ? fmtDT(r.end) : "- -", raw: r => r.end || 0, flt: "date" }, { k: "dist", l: "Distance", v: r => dec(r.dist), raw: r => r.dist, flt: "t" }, { k: "events", l: "Events", v: r => r.events, flt: "t" }, { k: "score", l: "Score", v: r => r.score, flt: "t" }] };
+}
+SCR.trips = () => ST.role.kind === "ins" ? { head: headTab("Trips", `${num(db().trips.length)} trips · last 7 days`), body: `<div class="row" style="gap:8px;margin-bottom:12px">${rangeChip()}<span class="grow"></span><span class="chip" onclick="toast('Syncing newest trips…')">${ic("sync", 13)} Sync Trips</span></div>${mountList("insTrips", insTripsCfg(() => db().trips))}`, fab: true } : fmTrips();
+
+/* ---------- shared trip detail ---------- */
+SCR.tripDetail = p => {
+  const D = db(), t = D.trips[p], fm = ST.role.kind === "fm";
+  const code = fm ? t.id : t.code, ev = Math.max(t.events, 0);
+  const tl = [["Trip started", fmtT(t.start), fm ? t.sloc : addr(), "#A3E635", "nav"], ...(ev ? Array.from({ length: Math.min(ev, 3) }, (_, i) => { const e = pick(EVT.slice(0, 4)); return [`${e[0]}`, fmtT(t.start + (i + 1) * 900000), addr(), e[1], e[2]]; }) : []), ...(t.end ? [["Trip ended", fmtT(t.end), fm ? t.eloc : addr(), "#22D3EE", "pin"]] : [["Driving now", "live", "Last ping 1 min ago", "#A3E635", "truck"]])];
+  return { head: headBack(`Trip ${code}`, fm ? t.driver : t.fleet, bdg(t.end ? "COMPLETED" : "STARTED")), body: `
+    <div style="height:210px;border-radius:22px;overflow:hidden;position:relative;border:1px solid var(--line)">${mapArt(328, 210, `<path d="M30 180 C 90 140, 130 150, 170 100 S 260 50, 300 30" stroke="#22D3EE" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M30 180 C 90 140, 130 150, 170 100 S 260 50, 300 30" stroke="#22D3EE" stroke-width="12" fill="none" opacity=".15"/><circle cx="30" cy="180" r="7" fill="#A3E635" stroke="#0B1324" stroke-width="3"/>${t.end ? `<circle cx="300" cy="30" r="7" fill="#22D3EE" stroke="#0B1324" stroke-width="3"/>` : pin(300, 30, "#A3E635", 30)}`)}
+      <div class="row" style="position:absolute;left:10px;right:10px;bottom:10px;gap:8px">${[[t.end ? dec(t.dist, 1) + " mi" : "—", "Distance"], [t.end ? dur(t.start, t.end) : "Live", "Duration"]].map(([v, l]) => `<div style="flex:1;background:rgba(14,21,38,.9);border:1px solid var(--line2);border-radius:12px;padding:7px 10px"><div style="font-size:14px;font-weight:800">${v}</div><div class="mut" style="font-size:10px;font-weight:700">${l}</div></div>`).join("")}</div></div>
+    <div style="margin-top:12px">${statRow([[t.score, "Trip score", scoreColor(t.score)], [ri(88, 100), "Driver score"], [ri(88, 100), "Vehicle score"], [ev, "Events", ev ? "#FB923C" : ""]])}</div>
+    ${ttlCard("Events Summary", "", EVT.slice(0, 7).map(e => meter(e[0], e[0] === "Speeding" ? ev : 0, Math.max(1, ev), e[1])).join(""))}
+    ${ttlCard("Vehicle Specs", "", kvBox([["Vehicle ID", t.vehicle], ["VIN", t.vin], ["Make", pick(["FREIGHTLINER", "PETERBILT", "KENWORTH"])], ["Model", pick(["CASCADIA", "579", "T680"])]]))}
+    ${ttlCard("Hardware Status", "", kvBox([["Device ID", "DEV" + digits(6)], ["IMEI", t.imei], ["Provider", "DronaAIm"], ["Status", "Online"]]))}
+    ${ttlCard("Trip Timeline", "", tl.map(([h, tm, s, c, i], k) => `<div class="tl"><div class="d"><i style="background:${c}22">${ic(i, 15, c, 2.2)}</i>${k < tl.length - 1 ? "<u></u>" : ""}</div><div class="grow" style="padding:4px 0 12px"><div class="row" style="justify-content:space-between"><b style="font-size:13px">${h}</b><span class="mut" style="font-size:11px;font-weight:700">${tm}</span></div><div class="mut" style="font-size:11.5px">${s}</div></div></div>`).join(""))}` };
+};
+
+/* ---------- INSURER: FNOL ---------- */
+SCR.fnol = () => {
+  const D = db(), sub = ST.fnolTab || "pending", pend = D.fnol.filter(e => !e.decision), made = D.fnol.filter(e => e.decision);
+  const base = [{ k: "id", l: "Event ID", v: r => r.id, flt: "t" }, { k: "fleet", l: "Fleet Name", v: r => r.fleet, flt: "t", w: true }, { k: "imei", l: "IMEI Number", v: r => r.imei, flt: "t" }, { k: "vin", l: "VIN", v: r => r.vin, flt: "t" }, { k: "ts", l: "Date & Time", v: r => fmtDT(r.ts).replace(/\//g, "-"), raw: r => r.ts, flt: "date" }, { k: "tz", l: "Time Zone", v: r => r.tz, nosort: true }, { k: "loc", l: "Location", v: r => r.loc, w: true }, { k: "type", l: "Event Type", v: r => r.type, flt: "dd", opts: ["Impact", "Severe Impact"], d: r => bdg(r.type) }];
+  const cfg = { title: sub === "pending" ? "Decision Pending" : "Decision Made", file: "FNOL", size: 8, ph: "Search event, fleet, IMEI…", rows: () => sub === "pending" ? db().fnol.filter(e => !e.decision) : db().fnol.filter(e => e.decision), inHead: ["id", "type", ...(sub === "made" ? ["decision"] : [])], show: 4, open: r => `go('fnolDetail',${r._i})`, empty: "No events found for First Notice of Loss", emptyIcon: "alert",
+    card: r => ({ icon: `<div class="li-ic ${r.type === "Severe Impact" ? "glow" : ""}" style="background:${r.type === "Severe Impact" ? "#F43F5E" : "rgba(251,146,60,.16)"}">${ic("alert", 20, r.type === "Severe Impact" ? "#fff" : "#FB923C", 2.2)}</div>`, t: `FNOL-${r.id}`, s: `${r.fleet} · ${ago(r.ts)}`, m: sub === "made" ? bdg(r.decision) : bdg(r.type), extra: sub === "pending" ? `<div class="row" style="gap:8px;margin-top:10px" onclick="event.stopPropagation()"><span class="mut" style="font-size:11.5px;font-weight:800;flex:1">Send to claims?</span><button class="btn sm no" onclick="decide(${r._i},'No')">No</button><button class="btn sm ok" onclick="decide(${r._i},'Yes')">${ic("check", 15, "#0A1400", 2.6)} Yes</button></div>` : "" }),
+    cols: sub === "pending" ? base : [...base, { k: "decision", l: "Decision", v: r => r.decision, flt: "dd", opts: ["Yes", "No"], d: r => bdg(r.decision) }, { k: "ddate", l: "Decision Date", v: r => fmtDT(r.ddate), raw: r => r.ddate, flt: "date" }] };
+  return { head: headTab("FNOL", "First Notice of Loss"), body: `
+    <div class="row tap" style="gap:10px;padding:11px 12px;border-radius:16px;background:linear-gradient(135deg,rgba(34,211,238,.14),rgba(99,102,241,.1));border:1px solid rgba(34,211,238,.3);margin-bottom:10px" onclick="toast('Opening the new FNOL portal (demo)')">${ic("spark", 18, "#22D3EE")}<div class="grow" style="font-size:12px;font-weight:700">A faster, simpler way to review FNOL <span style="color:var(--cy)">Go to new FNOL portal →</span></div></div>
+    <div class="row" style="gap:9px;padding:10px 12px;border-radius:14px;background:rgba(250,204,21,.07);border:1px solid rgba(250,204,21,.2);margin-bottom:12px;align-items:flex-start">${ic("info", 16, "#FACC15")}<div style="font-size:11px;line-height:1.45;color:#E9DFA6"><b>AI training notice:</b> the AI tool is in live validation. Review results yourself before acting.</div></div>
+    <div class="seg" style="margin-bottom:12px"><button class="${sub === "pending" ? "on" : ""}" onclick="ST.fnolTab='pending';render()">Decision Pending (${pend.length})</button><button class="${sub === "made" ? "on" : ""}" onclick="ST.fnolTab='made';render()">Decision Made (${made.length})</button></div>
+    ${mountList("fnol_" + sub, cfg)}`, fab: true };
+};
+function decide(i, d) {
+  const e = db().fnol[i];
+  dialog(`<div style="width:60px;height:60px;border-radius:20px;background:${d === "Yes" ? "rgba(163,230,53,.14)" : "rgba(244,63,94,.14)"};display:grid;place-items:center;margin-bottom:14px">${ic(d === "Yes" ? "send" : "x", 26, d === "Yes" ? "#A3E635" : "#F43F5E", 2.2)}</div><div style="font-size:18px;font-weight:800">${d === "Yes" ? "Send to claims?" : "Don't send to claims?"}</div><div class="mut" style="font-size:13px;margin-top:6px;line-height:1.5">FNOL-${e.id} · ${e.type}<br>${e.fleet}</div><div class="row" style="gap:10px;margin-top:18px"><button class="btn gh" style="flex:1" onclick="closeSheet()">Cancel</button><button class="btn ${d === "Yes" ? "pri" : "no"}" style="flex:1.4" onclick="db().fnol[${i}].decision='${d}';db().fnol[${i}].ddate=NOW;closeSheet();toast('Decision saved: ${d} (demo)');if(cur().s==='fnolDetail')back();else render()">Confirm ${d}</button></div>`);
+}
+SCR.fnolDetail = p => {
+  const e = db().fnol[p];
+  return { head: headBack(`FNOL-${e.id}`, `${fmtDT(e.ts)} ${e.tz}`, `<div class="ib" onclick="toast('Share link copied (demo)')">${ic("share", 18, "#C9D4E8")}</div>`), body: `
+    ${videoBox(186, "Front cam · MP4", e.speed, fmtT(e.ts))}
+    <div class="row" style="gap:7px;margin-top:12px;flex-wrap:wrap">${bdg(e.type)}<span class="chip" style="cursor:default">Peak ${e.g.toFixed(1)} g</span><span class="chip" style="cursor:default">Peak ${e.speed} mph</span>${e.decision ? bdg("DECIDED: " + e.decision) : ""}</div>
+    ${ttlCard("G-force", `<span class="mut" style="font-size:11px">±10 s around impact</span>`, spark(300, 64, [.2, .3, .25, .4, .3, .5, .9, e.g, e.g * .55, .8, .5, .3, .35, .2], "#F43F5E", .35))}
+    ${ttlCard("Media", "", kvBox([["Format", "MP4"], ["Camera", "Front"], ["Start", fmtT(e.ts - 15000)], ["End", fmtT(e.ts + 15000)], ["Time zone", e.tz], ["Duration", "30 s"]], 3))}
+    <div style="height:150px;border-radius:20px;overflow:hidden;position:relative;margin-top:12px;border:1px solid var(--line)">${mapArt(328, 150, `<g transform="translate(170 80)"><circle r="22" fill="#F43F5E" opacity=".18" class="pulse"/><circle r="8" fill="#F43F5E" stroke="#0B1324" stroke-width="3"/></g>`)}<div style="position:absolute;left:10px;bottom:10px;right:10px;background:rgba(14,21,38,.9);border:1px solid var(--line2);border-radius:12px;padding:8px 10px;font-size:11.5px;font-weight:700" class="ell">${ic("pin", 13, "#F43F5E")} ${e.loc}</div></div>
+    <div style="margin-top:10px">${kvBox([["Latitude", e.lat], ["Longitude", e.lng], ["Trip ID", e.trip], ["Event ID", e.id], ["Fleet ID", e.fid], ["IMEI", e.imei]])}</div>
+    ${ttlCard("Insurance Organization", "", `<div class="row" style="gap:10px"><div class="li-ic" style="background:rgba(167,139,250,.14)">${ic("shield", 20, "#A78BFA")}</div><div><div style="font-weight:800;font-size:13.5px">${ST.role.org}</div><div class="mut" style="font-size:11.5px">${ST.role.ins}</div></div></div>`)}
+    ${ttlCard("Driver", "", `<div class="row" style="gap:10px">${avatar(initials(e.driver), 40)}<div class="grow"><div style="font-weight:800;font-size:13.5px">${e.driver}</div><div class="mut" style="font-size:11.5px">${e.fleet}</div></div><div class="ib" style="background:var(--li);border:0" onclick="toast('Calling driver (demo)')">${ic("phone", 18, "#0A1400", 2.2)}</div></div>`)}
+    ${ttlCard("Vehicle", "", kvBox([["Vehicle ID", e.vehicle], ["VIN", e.vin]]))}
+    <div style="height:84px"></div>
+    ${!e.decision ? `<div style="position:absolute;left:0;right:0;bottom:0;padding:14px 16px 26px;background:linear-gradient(180deg,rgba(7,11,22,0),#070B16 32%);display:flex;gap:10px;z-index:30"><button class="btn gh" style="flex:1;height:50px;background:#111A2E" onclick="decide(${p},'No')">No</button><button class="btn pri" style="flex:1.7;height:50px" onclick="decide(${p},'Yes')">Send to Claims ${ic("send", 16, "#fff", 2.2)}</button></div>` : ""}` };
+};
+
+/* ---------- user management (both) ---------- */
+SCR.users = () => ({ head: headTab("User Management", `${db().users.length} users`), body: mountList("users", {
+  title: "Users", file: "Users", size: 10, ph: "Search name, email, role…", rows: () => db().users, inHead: ["name", "status"], show: 4, actions: [{ t: "Add User", i: "plus", on: "addUser()" }],
+  card: r => ({ icon: avatar(initials(r.name), 40, r.me ? "linear-gradient(135deg,#22D3EE,#6366F1)" : "#26324B"), t: `${r.name}${r.me ? ` <span class="bdg" style="background:rgba(34,211,238,.12);color:#22D3EE;margin-left:4px">YOU</span>` : ""}`, s: r.roles, m: bdg(r.status) }),
+  cols: [{ k: "id", l: "User ID", v: r => r.id, flt: "t" }, { k: "name", l: "Full Name", v: r => r.name, flt: "t" }, { k: "last", l: "Last Login", v: r => fmtDT(r.last), raw: r => r.last, flt: "date" }, { k: "email", l: "Email", v: r => r.email, flt: "t", w: true }, { k: "phone", l: "Phone No.", v: r => r.phone, flt: "t" }, { k: "org", l: "Org/Company", v: r => r.org, flt: "t" }, { k: "roles", l: "Role/s", v: r => r.roles, flt: "t" }, { k: "status", l: "Status", v: r => r.status, flt: "dd", opts: ["Active", "Inactive"], d: r => bdg(r.status) }],
+}) + `<button class="btn pri" style="width:100%;margin-top:4px" onclick="addUser()">${ic("plus", 18, "#fff", 2.4)} Add user</button>`, fab: true });
+function addUser() { sheet("Add user", `<div class="row" style="gap:10px"><div class="fld grow"><label>First name</label><input class="inp"></div><div class="fld grow"><label>Last name</label><input class="inp"></div></div><div class="fld"><label>Email</label><input class="inp" placeholder="name@company.com"></div><div class="fld"><label>Phone</label><input class="inp" placeholder="+1"></div><div class="fld"><label>Role</label><div class="chips" style="flex-wrap:wrap">${(ST.role.kind === "ins" ? ["Super Insurer", "Insurer", "Claims Reviewer"] : ["Super Fleet Manager", "Fleet Manager", "Dispatcher"]).map((r, i) => `<span class="chip ${i === 1 ? "on" : ""}" onclick="this.parentNode.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));this.classList.add('on')">${r}</span>`).join("")}</div></div><button class="btn pri" style="width:100%" onclick="closeSheet();toast('Invite sent (demo only)')">Send invite</button>`); }
+
+/* ---------- reports / settings / support / help / apps (both) ---------- */
+SCR.reports = () => ({ head: headTab("Reports"), body: `<div class="card empty" style="padding:70px 20px;margin-top:10px"><div class="e" style="width:96px;height:96px;border-radius:32px;background:radial-gradient(circle,rgba(34,211,238,.18),rgba(17,26,46,1))">${ic("sync", 44, "#22D3EE", 1.6)}</div><div style="font-size:26px;font-weight:800;color:var(--ink)">Coming <span style="color:var(--cy)">Soon</span></div><div style="font-size:13px;margin-top:8px;line-height:1.5">Scheduled safety, mileage and claims reports will appear here.</div></div>`, fab: true });
+const ALERTS = { ins: ["Fleet Onboarding", "Fleet Detail Changed", "Fleet Miles Threshold Exceeded", "Impact Alert", "Severe Impact Alert", "Fleet Onboarding Complete", "FM / Vehicle / Driver Asset Deleted", "Video Footage Request Completed", "Video Footage Partial", "Video Footage Not Available", "Device Connection Lost", "Driver Onboarding", "Fleet Score Poor", "Fleet Score Median", "Device Onboarding"], fm: ["Vehicle Onboarding", "Vehicle Maintenance Due", "Fleet Score Median", "Fleet Score Poor", "Impact Alert", "Severe Impact Alert", "Speeding Alert", "Driver SOS", "Device Connection Lost", "Driver Onboarding", "Trip Started", "Trip Completed"], drv: ["Trip Score Ready", "Speeding Warning", "Harsh Braking Warning", "Weekly Safety Summary", "Document Expiring", "Coaching Assigned"] };
+const SETV = {};
+SCR.settings = () => { const fm = ST.role.kind === "fm", sub = ST.setTab || "fm", list = !fm ? ALERTS.ins : sub === "fm" ? ALERTS.fm : ALERTS.drv; return { head: headTab("Settings", fm ? "Notification managers" : "Insurer Notification Manager"), body: `
+  ${fm ? `<div class="seg" style="margin-bottom:12px"><button class="${sub === "fm" ? "on" : ""}" onclick="ST.setTab='fm';render()">FM Notification Manager</button><button class="${sub === "drv" ? "on" : ""}" onclick="ST.setTab='drv';render()">Driver Notifications</button></div>` : ""}
+  <div class="card" style="padding:4px 14px"><div class="row" style="padding:12px 0 8px;border-bottom:1px solid var(--line)"><span class="grow mut" style="font-size:10.5px;font-weight:800;letter-spacing:.5px">ALERT TYPE</span>${["Email", "SMS", "App"].map(c => `<span class="mut" style="width:48px;text-align:center;font-size:10.5px;font-weight:800">${c.toUpperCase()}</span>`).join("")}</div>
+  ${list.map((a, i) => `<div class="row" style="padding:12px 0;border-bottom:1px solid var(--line);gap:6px"><span class="grow" style="font-size:13px;font-weight:600">${a}</span>${[0, 1, 2].map(c => { const key = sub + a + c; if (SETV[key] === undefined) SETV[key] = (i + c) % 3 !== 1; return `<span style="width:48px;display:grid;place-items:center"><span class="tg ${SETV[key] ? "on" : ""}" onclick="SETV['${key}']=!SETV['${key}'];this.classList.toggle('on')"></span></span>`; }).join("")}</div>`).join("")}</div>
+  <div class="mut2" style="font-size:11px;text-align:center;margin-top:12px">Changes save automatically (demo)</div>`, fab: true }; };
+SCR.support = () => { const fm = ST.role.kind === "fm"; return { head: headTab("Support", fm ? "Technical Support" : "Interactive Support Portal"), body: fm ? `
+  <div class="mut" style="font-size:13px;margin:2px 2px 12px">Expert help for your telematics setup and fleet data.</div>
+  ${[["mail", "Email support", "hello@dronaaim.ai", "#22D3EE"], ["phone", "Direct line", "+1 (817)-865-5261", "#A3E635"], ["globe", "Help Center", "dronaaim.ai", "#A78BFA"]].map(([i, l, v, c]) => `<div class="card pad row tap" style="gap:12px;margin-bottom:10px" onclick="toast('Opening ${v}')"><div class="kic" style="width:44px;height:44px;border-radius:14px;background:${c}1F">${ic(i, 20, c)}</div><div class="grow"><div class="mut" style="font-size:10.5px;font-weight:800;letter-spacing:.5px">${l.toUpperCase()}</div><div style="font-size:15px;font-weight:800">${v}</div></div>${ic("chev", 18, "#5B6880")}</div>`).join("")}
+  ${chatCard()}` : `
+  <div class="card pad" style="background:linear-gradient(160deg,#0F2A44,#0B1426);padding:20px"><div class="row" style="gap:10px">${ic("support", 22, "#9FB9CB")}<span class="mut" style="font-size:11px;font-weight:800;letter-spacing:2px">DRONAAIM HELP CENTER</span></div><div style="font-size:24px;font-weight:800;line-height:1.2;margin-top:14px">Interactive Support Portal</div><div class="mut" style="font-size:13px;line-height:1.55;margin-top:8px">Submit technical requests, report incidents and browse help articles without leaving the app.</div></div>
+  ${[["globe", "Knowledge Base", "Search self-service documentation for quick answers.", "help"], ["clock", "Support Hours", "Monday – Friday, 9:00 AM – 6:00 PM EST.", ""]].map(([i, t, s, on]) => `<div class="card pad row ${on ? "tap" : ""}" style="gap:12px;margin-top:10px" ${on ? `onclick="go('help')"` : ""}><div class="kic" style="width:44px;height:44px;border-radius:14px;background:rgba(34,211,238,.1)">${ic(i, 20, "#22D3EE")}</div><div class="grow"><div style="font-size:14px;font-weight:800">${t}</div><div class="mut" style="font-size:12px">${s}</div></div>${on ? ic("chev", 18, "#5B6880") : ""}</div>`).join("")}
+  ${chatCard()}`, fab: false }; };
+const chatCard = () => `<div class="card pad row tap" style="gap:12px;margin-top:10px;border-color:rgba(34,211,238,.35)" onclick="openChat()"><div class="kic" style="width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#22D3EE,#6366F1)">${ic("msg", 20, "#fff")}</div><div class="grow"><div style="font-size:14px;font-weight:800">Need assistance? Chat with us</div><div class="mut" style="font-size:12px">Leave a message or a voice message</div></div>${ic("chev", 18, "#5B6880")}</div>`;
+const ARTS = [["Getting started", ["How to switch between roles", "Understanding the safety score", "Setting the date range"]], ["Devices & tracking", ["Linking a device (IMEI) to a vehicle (VIN)", "Why is my device offline?", "Reading the live map"]], ["FNOL & claims", ["What is FNOL?", "Sending an event to claims", "Requesting dashcam video"]], ["Account", ["Resetting your password", "Adding a new user", "Notification settings"]]];
+SCR.help = () => ({ head: headTab("Help Center", "Guides and answers"), body: `<div class="tools"><div class="search">${ic("search", 18)}<input placeholder="Search help articles" oninput="document.querySelectorAll('.art').forEach(a=>a.style.display=a.textContent.toLowerCase().includes(this.value.toLowerCase())?'':'none')"></div></div>
+  ${ARTS.map(([c, items], k) => `<div class="sec" style="margin-top:${k ? 16 : 6}px"><span class="h2">${c}</span></div><div class="card" style="padding:2px 14px">${items.map(a => `<div class="opt art" onclick="toast('Opening article (demo)')"><div class="kic" style="background:rgba(34,211,238,.08)">${ic("doc", 16, "#22D3EE")}</div><div class="grow" style="font-size:13.5px">${a}</div>${ic("chev", 16, "#5B6880")}</div>`).join("")}</div>`).join("")}${chatCard()}`, fab: false });
+SCR.apps = () => ({ head: headTab("Connected Apps", "Read-only access to your data"), body: `<div class="card empty" style="padding:44px 20px"><div class="e">${ic("apps", 32, "#5B6880")}</div><div style="font-size:16px;font-weight:800;color:var(--ink)">No connected apps</div><div style="font-size:12.5px;margin-top:6px;line-height:1.5">Aggregators such as MyTSP360 connect from their own site, then you approve them here. Access is always read-only.</div></div>
+  <div class="sec"><span class="h2">How it works</span></div>${[["link", "An app asks to connect", "From its own website, using your DronaAIm login."], ["shield", "You approve it here", "You choose which fleet data it can read."], ["x", "Revoke any time", "Access stops immediately."]].map(([i, t, s]) => `<div class="card pad row" style="gap:12px;margin-bottom:10px"><div class="kic" style="background:rgba(163,230,53,.1)">${ic(i, 18, "#A3E635")}</div><div class="grow"><div style="font-size:13.5px;font-weight:800">${t}</div><div class="mut" style="font-size:12px">${s}</div></div></div>`).join("")}`, fab: true });
+
+/* ---------- more ---------- */
+SCR.more = () => { const k = ST.role.kind, main = NAV[k].map(n => n[0]); const items = TABS[k].filter(t => !main.includes(t[0])); const C = ["#22D3EE", "#A3E635", "#A78BFA", "#FB923C", "#F472B6", "#60A5FA", "#FACC15"]; return { head: headTab("More", "All sections"), body: `
+  <div class="card pad row tap" style="gap:12px" onclick="go('profile')">${avatar(initials(ME.name), 50, "linear-gradient(135deg,#22D3EE,#6366F1)")}<div class="grow"><div style="font-size:16px;font-weight:800">${ME.name}</div><div class="mut" style="font-size:12px">${ME.email}</div><div style="font-size:11.5px;font-weight:700;color:var(--li);margin-top:3px">${ST.role.org} · ${ST.role.role}</div></div>${ic("chev", 18, "#5B6880")}</div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px">${items.map(([s, l, i], n) => `<div class="card tap fade-in" style="padding:14px 8px;text-align:center;animation-delay:${n * .03}s" onclick="root('${s}')"><div style="width:46px;height:46px;border-radius:15px;margin:0 auto;background:${C[n % C.length]}1A;display:grid;place-items:center">${ic(i, 22, C[n % C.length])}</div><div style="font-size:11.5px;font-weight:800;margin-top:8px;line-height:1.25">${l}</div></div>`).join("")}</div>
+  <div class="card" style="margin-top:14px;padding:2px 14px">${[["swap", "Switch role", "openRoles()"], ["msg", "Chat with support", "openChat()"], ["logout", "Log out", "logout()"]].map(([i, t, on]) => `<div class="opt" onclick="${on}"><div class="kic" style="background:${i === "logout" ? "rgba(244,63,94,.12)" : "rgba(34,211,238,.1)"}">${ic(i, 18, i === "logout" ? "#F43F5E" : "#22D3EE")}</div><div class="grow" style="${i === "logout" ? "color:#FDA4AF" : ""}">${t}</div>${ic("chev", 16, "#5B6880")}</div>`).join("")}</div>
+  <div class="mut2" style="text-align:center;font-size:11px;margin-top:14px">DronaAIm · prototype v1.0 · demo data</div>`, fab: false }; };
+function logout() { dialog(`<div style="font-size:18px;font-weight:800">Log out?</div><div class="mut" style="font-size:13px;margin-top:6px">You will need to sign in again.</div><div class="row" style="gap:10px;margin-top:18px"><button class="btn gh" style="flex:1" onclick="closeSheet()">Cancel</button><button class="btn no" style="flex:1" onclick="closeSheet(true);ST.role=null;ST.stack=[{s:'login'}];render(true)">Log out</button></div>`); }
+SCR.profile = () => ({ head: headBack("My profile"), body: `
+  <div style="text-align:center;margin-top:6px">${`<div style="display:inline-block">${avatar(initials(ME.name), 86, "linear-gradient(135deg,#22D3EE,#6366F1)")}</div>`}<div style="font-size:20px;font-weight:800;margin-top:10px">${ME.name}</div><div class="mut" style="font-size:12.5px">${ST.role.org} · ${ST.role.role}</div></div>
+  <div style="margin-top:16px">${kvBox([["Email", ME.email, "mail"], ["Phone", ME.phone, "phone"], ["User ID", "USR1000000070", "info"], ["Last login", fmtDT(NOW - 3600000), "clock"]])}</div>
+  <div class="card" style="margin-top:12px;padding:2px 14px"><div class="opt" onclick="sheet('Time zone',['IST — India Standard Time','CST — Central','EST — Eastern','PST — Pacific'].map((t,i)=>'<div class=opt onclick=closeSheet();toast(&quot;Time zone set&quot;)><div class=grow>'+t+'</div>'+(i===1?ic('check',18,'#22D3EE',2.6):'')+'</div>').join(''))"><div class="kic" style="background:rgba(34,211,238,.1)">${ic("globe", 18, "#22D3EE")}</div><div class="grow">Time zone<div class="mut" style="font-size:12px;font-weight:500">CST — Central (all times follow this)</div></div>${ic("chev", 16, "#5B6880")}</div>
+  <div class="opt" onclick="openRoles()"><div class="kic" style="background:rgba(34,211,238,.1)">${ic("swap", 18, "#22D3EE")}</div><div class="grow">Switch role</div>${ic("chev", 16, "#5B6880")}</div>
+  <div class="opt" onclick="toast('Password reset link sent (demo)')"><div class="kic" style="background:rgba(34,211,238,.1)">${ic("lock", 18, "#22D3EE")}</div><div class="grow">Change password</div>${ic("chev", 16, "#5B6880")}</div>
+  <div class="opt" onclick="logout()"><div class="kic" style="background:rgba(244,63,94,.12)">${ic("logout", 18, "#F43F5E")}</div><div class="grow" style="color:#FDA4AF">Log out</div></div></div>` });
+SCR.mapImei = () => { const fm = ST.role.kind === "fm"; return { head: headBack("Map IMEI – VIN", "Link devices to vehicles"), body: `<div class="mut" style="font-size:12.5px;margin:2px 2px 12px">These devices are not linked to a vehicle. Pick the vehicle each one is fitted in.</div>${Array.from({ length: 5 }, (_, i) => `<div class="card pad" style="margin-bottom:10px"><div class="row" style="gap:10px"><div class="li-ic" style="background:rgba(251,146,60,.14)">${ic("router", 19, "#FB923C")}</div><div class="grow"><div style="font-weight:800;font-size:13.5px">${fm ? "DVC" + (1110 + i) : "DEV" + (100900 + i * 7)}</div><div class="mut" style="font-size:11.5px">IMEI 01612400${7000000 + i * 3137}</div></div>${bdg("UNLINKED")}</div><div class="search" style="margin-top:10px;height:42px">${ic("truck", 16)}<input placeholder="Choose vehicle (VIN)"></div></div>`).join("")}<button class="btn pri" style="width:100%" onclick="toast('Links saved (demo)');back()">Save links</button>` }; };
+
+/* ---------- FLEET MANAGER: dashboard ---------- */
+function fmDash() {
+  const D = db(), v = D.vehicles, online = v.filter(x => x.online).length, devs = 25;
+  const score = 99.3, evc = D.evc, mxe = Math.max(...Object.values(evc));
+  const mode = ST.mapMode || "All", mk = v.slice(0, 25).filter(x => mode === "All" || (mode === "Online" ? x.online : !x.online));
+  return { head: `<div class="head"><div class="row" style="gap:12px">${avatar(initials(ME.name), 42, "linear-gradient(135deg,#A3E635,#22D3EE)", "#04202A")}<div class="grow"><div class="mut" style="font-size:12px;font-weight:600">Good afternoon,</div><div style="font-size:17px;font-weight:800">${ME.first}</div><div class="row tap" style="gap:4px" onclick="openRoles()"><span class="ell" style="font-size:11.5px;font-weight:700;color:var(--li)">${ST.role.org}</span>${ic("down", 13, "#7D8BA5", 2.4)}</div></div><div class="ib" onclick="openNotifs()">${ic("bell", 19, "#C9D4E8")}<span class="dot"></span></div></div></div>`, body: `
+    <div class="card pad" style="position:relative;overflow:hidden"><div style="position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(163,230,53,.18),transparent 65%)"></div>
+      <div class="row" style="justify-content:space-between"><span class="mut" style="font-size:11.5px;font-weight:800;letter-spacing:.7px">FLEET DASHBOARD</span>${rangeChip()}</div>
+      <div class="row" style="gap:14px;margin-top:12px">${ring(112, 11, score / 100, "#A3E635", "#22D3EE", "rgba(255,255,255,.07)", `<div style="font-size:30px;font-weight:800;letter-spacing:-1px">${score}</div><div class="mut" style="font-size:10px;font-weight:800">/ 100</div>`)}
+      <div class="grow">${bdg("EXCELLENT")}<div style="margin-top:8px">${spark(150, 54, D.trend.slice(-10), "#A3E635", .35, 2.4, true)}</div><div class="mut" style="font-size:10.5px">Safety score · updated ${fmtT(NOW)}</div></div></div></div>
+    <div class="kpis" style="margin-top:12px">
+      ${[["truck", "Total Vehicles", "48", "48 active · 0 inactive", "#22D3EE", "root('vehicles')"], ["users", "Total Drivers", "27", "on 3 shifts", "#A78BFA", "root('drivers')"], ["route", "Completed Trips", "2,515", `${ST.range.label.toLowerCase()}`, "#A3E635", "root('trips')"], ["router", "Total Devices", String(devs), `${online} online · ${devs - online} offline · 5 unassigned`, "#FB923C", "root('devices')"]].map(([i, l, val, s, c, on]) => `<div class="card kpi tap" onclick="${on}"><div class="row" style="justify-content:space-between"><div class="kic" style="background:${c}1F">${ic(i, 17, c)}</div>${ic("chev", 16, "#5B6880")}</div><div class="v">${val}</div><div class="l">${l}</div><div class="s ell" style="color:${c}">${s}</div></div>`).join("")}
+    </div>
+    ${ttlCard("Safety events", `<span class="mut" style="font-size:11px;font-weight:700">${ST.range.label}</span>`, Object.entries(evc).map(([l, n], i) => meter(l, n, mxe, ["#10b981", "#f59e0b", "#8b5cf6", "#3b82f6", "#ec4899", "#ef4444", "#991b1b"][i])).join(""))}
+    ${ttlCard("Safety Trend", `<span class="mut" style="font-size:11px;font-weight:700">Updated ${fmtT(NOW)}</span>`, `${line2(316, 126, D.trend, D.trendDa, "#A3E635", "#7D8BA5", ["11/10", "11/20", "11/30", "12/10"])}<div class="row" style="gap:16px;margin-top:8px;font-size:11px;font-weight:700" ><span class="row" style="gap:6px"><i style="width:14px;height:3px;border-radius:2px;background:#A3E635"></i>Fleet score</span><span class="row mut" style="gap:6px"><i style="width:14px;border-top:2px dashed #7D8BA5"></i>DronaAIm avg</span></div>`)}
+    <div class="sec"><span class="h2">Live Fleet Map</span><span class="link" onclick="root('tracking')">Open full map</span></div>
+    <div class="card" style="padding:10px"><div class="seg" style="margin-bottom:10px">${["All", "Online", "Offline"].map(m => `<button class="${mode === m ? "on" : ""}" onclick="ST.mapMode='${m}';render()">${m}${m === "Online" ? ` (${online})` : m === "Offline" ? ` (${25 - online})` : ""}</button>`).join("")}</div>
+      <div style="height:230px;border-radius:16px;overflow:hidden;position:relative">${mapArt(326, 230, mk.map(x => pin(x.x * .98, x.y * .42, x.online ? "#A3E635" : "#6B7A99", ri(0, 360), x.online, false, `go('vehicleDetail',${x._i})`)).join(""))}</div>
+      <div class="chips" style="margin-top:10px">${mk.filter(x => x.online).slice(0, 8).map(x => `<span class="chip" onclick="go('vehicleDetail',${x._i})">${x.id} · ${x.speed.toFixed(1)} mph</span>`).join("")}</div></div>
+    <div class="sec"><span class="h2">Completed Trips</span><span class="link" onclick="root('trips')">View all →</span></div>
+    ${mountList("fmDashTrips", { ...fmTripsCfg(() => db().trips.filter(t => t.end)), size: 3, ph: "Search trip, driver or VIN…" })}
+    ${ttlCard("Recent Events", `<span class="link" onclick="root('events')">View all</span>`, D.events.slice(0, 5).map(e => { const x = evInfo(e.type); return `<div class="row tap" style="gap:11px;padding:9px 0;border-top:1px solid var(--line)" onclick="go('eventDetail',${e._i})"><div style="width:36px;height:36px;border-radius:12px;background:${x[1]}22;display:grid;place-items:center">${ic(x[2], 18, x[1])}</div><div class="grow"><div style="font-size:13px;font-weight:800">${e.type} — ${e.vehicle}</div><div class="mut ell" style="font-size:11.5px">${e.speed} mph · ${e.loc}</div></div><span class="mut" style="font-size:10.5px;font-weight:700">${ago(e.ts)}</span></div>`; }).join(""))}
+    <div class="sec"><span class="h2">Driver Performance</span><span class="link" onclick="root('drivers')">All drivers</span></div>
+    ${mountList("fmDashDrv", { title: "Driver Performance", file: "Driver_Performance", size: 4, ph: "Search driver or vehicle…", rows: () => db().drivers, inHead: ["driver", "score", "status"], show: 4, open: r => `go('driverDetail',${r._i})`,
+      card: r => ({ icon: avatar(initials(r.name), 40), t: r.name, s: r.id, m: `<div class="big" style="color:${scoreColor(r.score)}">${r.score}</div>${bdg(r.status)}` }),
+      cols: [{ k: "driver", l: "Driver", v: r => r.name }, { k: "score", l: "Score", v: r => r.score }, { k: "trips", l: "Trips", v: r => r.trips }, { k: "vehicle", l: "Vehicle", v: r => r.vehicle }, { k: "epm", l: "Events / mi.", v: r => r.epm }, { k: "status", l: "Status", v: r => r.status, d: r => bdg(r.status) }] })}
+  `, fab: true };
+}
+
+/* ---------- FM: fleet tracking ---------- */
+SCR.tracking = () => {
+  const D = db(), v = D.vehicles.slice(0, 25), sel = ST.trkSel ?? v.find(x => x.online)._i, s = D.vehicles[sel], mode = ST.trkMode || "All";
+  const list = v.filter(x => mode === "All" || (mode === "Moving" ? x.online && x.speed > 3 : mode === "Parked" ? x.online && x.speed <= 3 : !x.online));
+  return { full: true, body: `<div style="position:relative;flex:1;overflow:hidden">
+    ${mapArt(370, 800, v.map(x => pin(x.x, x.y, x.online ? (x.speed > 3 ? "#A3E635" : "#FBBF24") : "#6B7A99", ri(0, 360), x.online, x._i === sel, `ST.trkSel=${x._i};render()`)).join("") + `<path d="M${s.x - 120} ${s.y + 160} C ${s.x - 60} ${s.y + 90}, ${s.x - 40} ${s.y + 40}, ${s.x} ${s.y}" stroke="#22D3EE" stroke-width="4" fill="none" stroke-linecap="round" opacity=".85"/>`)}
+    <div style="position:absolute;left:14px;right:14px;top:4px;z-index:12">
+      <div class="search" style="height:48px;background:rgba(17,26,46,.94)">${ic("search", 19)}<input placeholder="Search vehicle or device ID" oninput="const q=this.value.toUpperCase();const m=db().vehicles.find(x=>x.id.includes(q)||x.dev.includes(q));if(q.length>3&&m){ST.trkSel=m._i;render()}"><span class="tap" onclick="toast('Map / Satellite')">${ic("layers", 19, "#C9D4E8")}</span></div>
+      <div class="chips" style="margin-top:10px">${["All", "Moving", "Parked", "Offline"].map(m => `<span class="chip ${mode === m ? "on" : ""}" style="${mode === m ? "" : "background:rgba(17,26,46,.92)"}" onclick="ST.trkMode='${m}';render()">${m} ${v.filter(x => m === "All" || (m === "Moving" ? x.online && x.speed > 3 : m === "Parked" ? x.online && x.speed <= 3 : !x.online)).length}</span>`).join("")}</div>
+    </div>
+    <div style="position:absolute;right:14px;top:300px;z-index:12;display:flex;flex-direction:column;gap:8px">${["target", "plus"].map(i => `<div class="ib" style="background:rgba(17,26,46,.94)" onclick="toast('Map control')">${ic(i, 19, "#C9D4E8")}</div>`).join("")}</div>
+    <div style="position:absolute;left:10px;right:10px;bottom:96px;z-index:15;border-radius:26px;background:rgba(14,21,38,.97);border:1px solid var(--line2);padding:8px 14px 14px;box-shadow:0 -10px 40px rgba(0,0,0,.5)">
+      <div style="width:38px;height:4px;border-radius:4px;background:#2A3754;margin:0 auto 10px"></div>
+      <div class="row tap" style="gap:12px" onclick="go('vehicleDetail',${s._i})"><div class="li-ic" style="width:46px;height:46px;border-radius:15px;background:rgba(34,211,238,.14)">${ic("truck", 24, "#22D3EE")}</div><div class="grow"><div style="font-size:15.5px;font-weight:800">${s.name} · ${s.id}</div><div class="mut ell" style="font-size:11.5px">${s.year} ${s.make} ${s.model}</div></div>${bdg(s.online ? (s.speed > 3 ? "MOVING" : "PARKED") : "OFFLINE", true)}</div>
+      <div style="margin-top:12px">${statRow([[s.online ? s.speed.toFixed(1) : "0", "mph"], [s.plate, "Plate"], [s.dev, "Device"], [ago(s.last).replace(" ago", ""), "Last data"]])}</div>
+      <div class="kv" style="margin-top:10px"><div class="w"><i>Current location</i><b>${s.loc}</b></div><div><i>VIN</i><b>${s.vin}</b></div><div><i>IMEI</i><b>${s.imei}</b></div></div>
+      <div class="chips" style="margin-top:12px">${list.slice(0, 12).map(x => `<span class="chip ${x._i === sel ? "on" : ""}" onclick="ST.trkSel=${x._i};render()">${x.id} · ${x.online ? x.speed.toFixed(0) + " mph" : "offline"}</span>`).join("")}</div>
+    </div></div>`, fab: false };
+};
+
+/* ---------- FM: vehicles ---------- */
+SCR.vehicles = () => ({ head: headTab("Vehicles", "48 vehicles"), body: mountList("vehicles", {
+  title: "Vehicles", file: "Vehicles", size: 10, ph: "Search vehicle, VIN, plate…", rows: () => db().vehicles, inHead: ["id", "status", "score"], show: 4, open: r => `go('vehicleDetail',${r._i})`,
+  card: r => ({ icon: `<div class="li-ic" style="background:rgba(34,211,238,.12);position:relative">${ic("truck", 20, "#22D3EE")}${r.online ? `<span style="position:absolute;right:-2px;top:-2px;width:10px;height:10px;border-radius:50%;background:#A3E635;border:2px solid #111A2E"></span>` : ""}</div>`, t: `${r.id} <span class="mut" style="font-weight:600;font-size:12px">· ${r.name}</span>`, s: `${r.year} ${r.make} ${r.model}`, m: `<div class="big" style="color:${scoreColor(r.score)}">${r.score.toFixed(1)}</div>${bdg(r.status)}` }),
+  cols: [{ k: "id", l: "Vehicle ID", v: r => r.id, flt: "t" }, { k: "status", l: "Vehicle Status", v: r => r.status, flt: "dd", opts: ["Active", "Inactive"], d: r => bdg(r.status) }, { k: "vin", l: "VIN", v: r => r.vin, flt: "t" }, { k: "plate", l: "License Plate", v: r => r.plate, flt: "t" }, { k: "dev", l: "Device ID", v: r => r.dev, flt: "t" }, { k: "imei", l: "Device IMEI Number", v: r => r.imei, flt: "t" }, { k: "score", l: "Vehicle Score", v: r => r.score.toFixed(1), raw: r => r.score, flt: "t" }],
+}), fab: true });
+SCR.vehicleDetail = p => {
+  const D = db(), v = D.vehicles[p], wk = ST.evTog || "Speeding", trips = D.trips.filter(t => t.vehicle === v.id);
+  const lt = trips[0];
+  return { head: headBack(v.id, `${v.name} · ${v.year} ${v.make}`, bdg(v.online ? "ONLINE" : "OFFLINE", true)), body: `
+    <div class="card pad"><div class="row" style="gap:14px">${ring(86, 9, v.score / 100, "#22D3EE", "#A3E635", "rgba(255,255,255,.07)", `<div style="font-size:21px;font-weight:800">${v.score.toFixed(1)}</div><div class="mut" style="font-size:9px;font-weight:800">VEHICLE SCORE</div>`)}<div class="grow">${kvBox([["Make / Model", `${v.make} ${v.model}`], ["Year · Plate", `${v.year} · ${v.plate}`]], 1)}</div></div>
+      <div style="margin-top:12px">${statRow([[num(v.miles), "Miles"], [v.events, "Events", v.events ? "#FB923C" : ""], [v.trips, "Trips"], [num(v.hours), "Run hrs"]])}</div></div>
+    <div style="margin-top:10px">${kvBox([["VIN", v.vin, "doc"], ["Device ID", v.dev, "router"], ["Provider", v.dev === "—" ? "—" : "DronaAIm", "info"], ["IMEI", v.imei, "router"]])}</div>
+    <div class="row" style="gap:10px;margin-top:12px">
+      <div class="card pad tap grow" ${lt ? `onclick="go('tripDetail',${lt._i})"` : ""}><div class="mut" style="font-size:10px;font-weight:800;letter-spacing:.5px">LATEST TRIP</div><div style="font-size:13.5px;font-weight:800;margin-top:4px">${lt ? lt.id : "—"}</div><div class="mut ell" style="font-size:11px">${lt ? fmtDT(lt.start) : ""}</div></div>
+      <div class="card pad grow"><div class="mut" style="font-size:10px;font-weight:800;letter-spacing:.5px">CURRENT DRIVER</div><div class="row" style="gap:8px;margin-top:5px">${avatar(initials(v.driver), 28)}<div class="ell" style="font-size:12.5px;font-weight:800">${v.driver}</div></div></div></div>
+    ${ttlCard("Events Overview", `<span class="mut" style="font-size:11px">by week</span>`, `<div class="chips" style="margin-bottom:12px">${EVT.map(e => `<span class="chip ${wk === e[0] ? "on" : ""}" onclick="ST.evTog='${e[0]}';render()">${e[0]}</span>`).join("")}</div>${bars(300, 90, [ri(0, 9), ri(0, 9), ri(0, 9), ri(0, 9), ri(0, 9), ri(0, 9), ri(0, 9), ri(0, 9)], evInfo(wk)[1], 10, 6)}<div class="row mut" style="justify-content:space-between;font-size:9.5px;font-weight:700;margin-top:6px">${["W43", "W44", "W45", "W46", "W47", "W48", "W49", "W50"].map(w => `<span>${w}</span>`).join("")}</div>`)}
+    <div class="sec"><span class="h2">Completed Trips</span></div>
+    ${mountList("vdTrips_" + p, { title: "Completed Trips", file: `${v.id}_Trips`, size: 4, rows: () => trips, inHead: ["code", "score"], show: 4, open: r => `go('tripDetail',${r._i})`, empty: "No trips for this vehicle", emptyIcon: "route",
+      card: r => ({ icon: `<div class="li-ic" style="background:rgba(34,211,238,.12)">${ic("route", 20, "#22D3EE")}</div>`, t: r.id, s: r.driver, m: `<div class="big" style="color:${scoreColor(r.score)}">${r.score}</div>` }),
+      cols: [{ k: "code", l: "Trip Code", v: r => r.id, flt: "t" }, { k: "driver", l: "Driver", v: r => r.driver, flt: "t" }, { k: "dphone", l: "Driver Phone", v: r => D.drivers.find(d => d.name === r.driver)?.phone || "—", flt: "t" }, { k: "start", l: "Start Date", v: r => fmtDT(r.start), raw: r => r.start, flt: "date" }, { k: "end", l: "End Date", v: r => r.end ? fmtDT(r.end) : "- -", raw: r => r.end || 0, flt: "date" }, { k: "sloc", l: "Start Location", v: r => r.sloc, flt: "t", w: true }, { k: "eloc", l: "End Location", v: r => r.eloc, flt: "t", w: true }, { k: "dist", l: "Trip Distance", v: r => dec(r.dist, 1) + " mi", raw: r => r.dist, flt: "t" }, { k: "events", l: "Events", v: r => r.events, flt: "t" }, { k: "score", l: "Trip Score", v: r => r.score, flt: "t" }] })}` };
+};
+
+/* ---------- FM: devices ---------- */
+function fmDevices() {
+  return { head: headTab("Devices", "25 devices"), body: mountList("fmDev", {
+    title: "Devices", file: "Devices", size: 10, ph: "Search device, IMEI, vehicle…", rows: () => db().devices, inHead: ["id"], show: 4,
+    card: r => ({ icon: `<div class="li-ic" style="background:${r.online ? "rgba(163,230,53,.12)" : "rgba(148,163,184,.1)"}">${ic("router", 20, r.online ? "#A3E635" : "#94A3B8")}</div>`, t: r.id, s: r.vehicle === "—" ? "Not linked to a vehicle" : `In ${r.vehicle}`, m: r.vehicle === "—" ? bdg("UNLINKED") : bdg(r.online ? "ONLINE" : "OFFLINE", true), extra: `<div class="row tap" style="gap:8px;margin-top:10px;padding:8px;border-radius:12px;background:#121C31" onclick="event.stopPropagation();toast('Device snapshot opened (demo)')"><div style="width:44px;height:30px;border-radius:7px;background:linear-gradient(180deg,#3A4B6C 0 45%,#1D2433 45%)"></div><span style="font-size:11.5px;font-weight:700" class="mut">Device snapshot · tap to expand</span></div>` }),
+    cols: [{ k: "id", l: "Device ID", v: r => r.id, flt: "t" }, { k: "imei", l: "IMEI Number", v: r => r.imei, flt: "t" }, { k: "vehicle", l: "Vehicle ID", v: r => r.vehicle, flt: "t" }, { k: "vin", l: "VIN", v: r => r.vin, flt: "t" }, { k: "ping", l: "Last Status Ping", v: r => fmtDT(r.ping), raw: r => r.ping, flt: "t" }, { k: "loc", l: "Last Location Ping", v: r => r.loc, flt: "t", w: true }],
+  }), fab: true };
+}
+
+/* ---------- FM: drivers ---------- */
+SCR.drivers = () => ({ head: headTab("Drivers", "27 drivers"), body: mountList("drivers", {
+  title: "Drivers", file: "Drivers", size: 10, ph: "Search driver, phone, vehicle…", rows: () => db().drivers, inHead: ["name", "score", "status"], show: 4, open: r => `go('driverDetail',${r._i})`,
+  actions: [{ t: "Add Driver", i: "plus", on: "toast('Add driver form (demo)')" }, { t: "Upload drivers (file)", i: "upload", on: "toast('Choose a CSV / XLSX file (demo)')" }],
+  card: r => ({ icon: `<div style="position:relative">${avatar(initials(r.name), 40)}${r.onTrip ? `<span style="position:absolute;right:-1px;bottom:-1px;width:12px;height:12px;border-radius:50%;background:#A3E635;border:2.5px solid #111A2E"></span>` : ""}</div>`, t: r.name, s: `${r.id}${r.onTrip ? " · on trip" : ""}`, m: `<div class="big" style="color:${scoreColor(r.score)}">${r.score}</div>${bdg(r.status)}` }),
+  cols: [{ k: "id", l: "Driver ID", v: r => r.id, flt: "t" }, { k: "name", l: "Driver Name", v: r => r.name, flt: "t" }, { k: "score", l: "Driver Score", v: r => r.score, flt: "t" }, { k: "phone", l: "Driver Phone", v: r => r.phone, flt: "t" }, { k: "email", l: "Email", v: r => r.email, flt: "t", w: true }, { k: "vehicle", l: "Assigned Vehicle", v: r => r.vehicle, flt: "t" }, { k: "events", l: "Events Count", v: r => r.events, flt: "t" }, { k: "epm", l: "Events / mi.", v: r => r.epm, flt: "t" }, { k: "status", l: "Driver Status", v: r => r.status, flt: "dd", opts: ["Active", "Inactive"], d: r => bdg(r.status) }],
+}), fab: true });
+SCR.driverDetail = p => {
+  const D = db(), d = D.drivers[p], tab = ST.dtab || "trips", trips = D.trips.filter(t => t.driver === d.name), veh = D.vehicles.find(v => v.id === d.vehicle);
+  return { head: headBack("Driver Details", d.id, bdg(d.onTrip ? "ON TRIP" : "OFF TRIP", true)), body: `
+    <div style="text-align:center">${`<div style="display:inline-block;padding:4px;border-radius:50%;background:conic-gradient(#A3E635 ${d.score * 3.6}deg,#1C2945 0)">${avatar(initials(d.name), 80, "#16213A")}</div>`}<div style="font-size:20px;font-weight:800;margin-top:10px">${d.name}</div><div class="mut" style="font-size:12px">${d.licType} · ${ST.role.org}</div></div>
+    <div style="margin-top:14px">${statRow([[d.score, "Score", scoreColor(d.score)], [d.trips, "Total trips"], [d.events, "Events", d.events ? "#FB923C" : ""], [d.epm, "Ev / mi"]])}</div>
+    <div class="row" style="gap:8px;margin-top:12px"><button class="btn gh grow" onclick="toast('Calling ${d.phone}')">${ic("phone", 17)} Call</button><button class="btn gh grow" onclick="toast('Opening SMS')">${ic("msg", 17)} Message</button></div>
+    ${ttlCard("Personal & licence", "", kvBox([["Phone", d.phone, "phone"], ["Age", d.age, "user"], ["Email", d.email, "mail"], ["Address", d.address, "pin"], ["Licence ID", d.lic, "doc"], ["Licence type", d.licType, "doc"], ["Licence expiry", fmtD(d.licExp), "calendar"], ["Licence state", d.licState, "map"]]))}
+    <div class="row" style="gap:10px;margin-top:12px"><div class="card pad grow tap" ${trips[0] ? `onclick="go('tripDetail',${trips[0]._i})"` : ""}><div class="mut" style="font-size:10px;font-weight:800;letter-spacing:.5px">LATEST TRIP</div><div style="font-size:13px;font-weight:800;margin-top:4px">${trips[0] ? trips[0].id : "—"}</div><div class="mut" style="font-size:11px">${trips[0] ? ago(trips[0].start) : ""}</div></div><div class="card pad grow tap" ${veh ? `onclick="go('vehicleDetail',${veh._i})"` : ""}><div class="mut" style="font-size:10px;font-weight:800;letter-spacing:.5px">ASSIGNED VEHICLE</div><div style="font-size:13px;font-weight:800;margin-top:4px">${d.vehicle}</div><div class="mut ell" style="font-size:11px">${veh ? veh.make : ""}</div></div></div>
+    ${ttlCard("Driver Score", `<span class="mut" style="font-size:11px">vs all drivers</span>`, `${line2(300, 110, Array.from({ length: 12 }, () => rf(d.score - 4, Math.min(100, d.score + 2))), Array.from({ length: 12 }, () => rf(93, 97)), "#A3E635", "#7D8BA5", ["W39", "W42", "W46", "W50"])}`)}
+    ${ttlCard("Events Overview", `<span class="mut" style="font-size:11px">by week</span>`, `${bars(300, 70, Array.from({ length: 8 }, () => ri(0, 5)), ["#FB923C", "#F59E0B", "#A78BFA", "#60A5FA"], 10, 6)}`)}
+    <div class="tabs2" style="margin-top:16px">${[["trips", `Completed Trips ${trips.length}`], ["docs", "Documents 2"]].map(([k, l]) => `<button class="${tab === k ? "on" : ""}" onclick="ST.dtab='${k}';render()">${l}</button>`).join("")}</div>
+    ${tab === "trips" ? mountList("ddTrips_" + p, { title: "Completed Trips", file: `${d.name}_Trips`, size: 4, rows: () => trips, inHead: ["code", "score"], show: 4, open: r => `go('tripDetail',${r._i})`, empty: "No trips", emptyIcon: "route",
+      card: r => ({ icon: `<div class="li-ic" style="background:rgba(34,211,238,.12)">${ic("route", 20, "#22D3EE")}</div>`, t: r.id, s: r.vehicle, m: `<div class="big" style="color:${scoreColor(r.score)}">${r.score}</div>` }),
+      cols: [{ k: "code", l: "Trip Code", v: r => r.id, flt: "t" }, { k: "veh", l: "Vehicle ID", v: r => r.vehicle, flt: "t" }, { k: "start", l: "Start Date", v: r => fmtDT(r.start), raw: r => r.start, flt: "date" }, { k: "end", l: "End Date", v: r => r.end ? fmtDT(r.end) : "- -", raw: r => r.end || 0, flt: "date" }, { k: "sloc", l: "Start Location", v: r => r.sloc, flt: "t", w: true }, { k: "eloc", l: "End Location", v: r => r.eloc, flt: "t", w: true }, { k: "dist", l: "Trip Distance", v: r => dec(r.dist, 1) + " mi", raw: r => r.dist, flt: "t" }, { k: "events", l: "Events", v: r => r.events, flt: "t" }, { k: "score", l: "Trip Score", v: r => r.score, flt: "t" }] })
+    : mountList("ddDocs_" + p, { title: "Documents", size: 4, rows: () => [{ _i: 0, name: "CDL Licence.pdf", date: NOW - 30 * 864e5, type: "PDF", size: "420 KB", status: "Approved" }, { _i: 1, name: "Medical Certificate.pdf", date: NOW - 90 * 864e5, type: "PDF", size: "310 KB", status: "Uploaded" }], inHead: ["name", "status"], show: 4, actions: [{ t: "Upload Document", i: "upload", on: "toast('Upload (demo)')" }],
+      card: r => ({ icon: `<div class="li-ic" style="background:rgba(96,165,250,.12)">${ic("doc", 20, "#60A5FA")}</div>`, t: r.name, s: `${r.type} · ${r.size}`, m: bdg(r.status) }),
+      cols: [{ k: "name", l: "Document Name", v: r => r.name, flt: "t", w: true }, { k: "date", l: "Date", v: r => fmtD(r.date), raw: r => r.date, flt: "date" }, { k: "type", l: "Type", v: r => r.type, flt: "dd", opts: ["PDF"] }, { k: "size", l: "Size", v: r => r.size, flt: "t" }, { k: "status", l: "Status", v: r => r.status, flt: "dd", opts: ["Approved", "Uploaded"], d: r => bdg(r.status) }] })}` };
+};
+
+/* ---------- FM: trips ---------- */
+function fmTripsCfg(rows) {
+  return { title: "All Trips", file: "Trips", size: 10, ph: "Search trip, VIN, IMEI…", rows, inHead: ["id", "score"], show: 4, open: r => `go('tripDetail',${r._i})`, empty: "No trips", emptyIcon: "route",
+    card: r => ({ icon: `<div class="li-ic" style="background:${r.end ? "rgba(34,211,238,.12)" : "rgba(163,230,53,.14)"}">${ic("route", 20, r.end ? "#22D3EE" : "#A3E635")}</div>`, t: r.id, s: `${r.driver} · ${r.end ? dur(r.start, r.end) : "in progress"}`, m: `<div class="big" style="color:${scoreColor(r.score)}">${r.score}</div>${r.end ? `<span class="mut" style="font-size:11px;font-weight:700">${dec(r.dist, 1)} mi</span>` : bdg("STARTED")}` }),
+    cols: [{ k: "id", l: "Trip ID", v: r => r.id, flt: "t" }, { k: "vin", l: "VIN", v: r => r.vin, flt: "t" }, { k: "imei", l: "IMEI Number", v: r => r.imei, flt: "t" }, { k: "start", l: "Start Date", v: r => fmtDT(r.start), raw: r => r.start, flt: "date" }, { k: "end", l: "End Date", v: r => r.end ? fmtDT(r.end) : "- -", raw: r => r.end || 0, flt: "date" }, { k: "sloc", l: "Start Location", v: r => r.sloc, flt: "t", w: true }, { k: "eloc", l: "End Location", v: r => r.eloc, flt: "t", w: true }, { k: "dist", l: "Distance (mi.)", v: r => dec(r.dist), raw: r => r.dist, flt: "t" }, { k: "events", l: "Events", v: r => r.events, flt: "t" }, { k: "score", l: "Score", v: r => r.score, flt: "t" }] };
+}
+function fmTrips() { return { head: headTab("Trips", `${db().trips.length} trips · last 7 days`), body: `<div class="row" style="gap:8px;margin-bottom:12px">${rangeChip()}</div>${mountList("fmTrips", fmTripsCfg(() => db().trips))}`, fab: true }; }
+
+/* ---------- FM: events ---------- */
+SCR.events = () => { const D = db(), counts = EVT.map(e => [e, D.events.filter(x => x.type === e[0]).length]); return { head: headTab("Events", `${D.events.length} events`), body: `
+  <div class="chips" style="margin-bottom:12px">${counts.map(([e, n]) => `<span class="chip ${LS("events").f.type === e[0] ? "on" : ""}" onclick="const s=LS('events');s.f.type=s.f.type==='${e[0]}'?'':'${e[0]}';s.page=1;render()"><span style="width:7px;height:7px;border-radius:50%;background:${e[1]}"></span>${e[0]} ${n}</span>`).join("")}</div>
+  ${mountList("events", {
+    title: "All Events", file: "Events", size: 10, ph: "Search event, trip, vehicle, driver…", rows: () => db().events, inHead: ["id", "type"], show: 4, open: r => `go('eventDetail',${r._i})`,
+    card: r => { const x = evInfo(r.type); return { icon: `<div class="li-ic" style="background:${x[1]}22">${ic(x[2], 20, x[1])}</div>`, t: r.type, s: `${r.vehicle} · ${r.driver}`, m: `<div style="font-size:12px;font-weight:800">${fmtT(r.ts)}</div><div class="mut" style="font-size:10.5px">${ago(r.ts)}</div>` }; },
+    cols: [{ k: "id", l: "Event ID", v: r => r.id, flt: "t" }, { k: "type", l: "Event Type", v: r => r.type, flt: "dd", opts: EVT.map(e => e[0]), d: r => bdg(r.type) }, { k: "ts", l: "Event Time", v: r => fmtDT(r.ts), raw: r => r.ts, flt: "date" }, { k: "loc", l: "Event Location", v: r => r.loc, flt: "t", w: true }, { k: "trip", l: "Trip ID", v: r => r.trip, flt: "t" }, { k: "vehicle", l: "Vehicle ID", v: r => r.vehicle, flt: "t" }, { k: "driver", l: "Driver", v: r => r.driver, flt: "t" }],
+  })}`, fab: true }; };
+SCR.eventDetail = p => {
+  const D = db(), e = D.events[p], x = evInfo(e.type), d = D.drivers.find(z => z.name === e.driver), v = D.vehicles.find(z => z.id === e.vehicle);
+  return { head: headBack(e.type, `Event ${e.id} · ${fmtDT(e.ts)}`, `<div class="ib" onclick="toast('Share link copied (demo)')">${ic("share", 18, "#C9D4E8")}</div>`), body: `
+    ${videoBox(180, "Front cam", e.speed, fmtT(e.ts))}
+    <div style="margin-top:12px">${statRow([[e.speed, "Peak mph", e.speed > e.limit ? "#F43F5E" : ""], [e.limit, "Posted limit"], [e.sev, "Severity", e.sev === "Severe" ? "#F43F5E" : e.sev === "Moderate" ? "#FB923C" : "#FBBF24"]])}</div>
+    <div style="height:150px;border-radius:20px;overflow:hidden;position:relative;margin-top:12px;border:1px solid var(--line)">${mapArt(328, 150, `<g transform="translate(170 80)"><circle r="22" fill="${x[1]}" opacity=".18" class="pulse"/><circle r="8" fill="${x[1]}" stroke="#0B1324" stroke-width="3"/></g>`)}<div style="position:absolute;left:10px;bottom:10px;right:10px;background:rgba(14,21,38,.9);border:1px solid var(--line2);border-radius:12px;padding:8px 10px;font-size:11.5px;font-weight:700" class="ell">${ic("pin", 13, x[1])} ${e.loc}</div></div>
+    <div style="margin-top:10px">${kvBox([["Latitude", e.lat], ["Longitude", e.lng], ["Event ID", e.id], ["Trip ID", e.trip], ["Time zone", "CST"], ["Media", "MP4 · 30 s"]])}</div>
+    ${ttlCard("Driver", d ? `<span class="link" onclick="go('driverDetail',${d._i})">Profile</span>` : "", d ? `<div class="row" style="gap:10px">${avatar(initials(d.name), 42)}<div class="grow"><div style="font-weight:800;font-size:13.5px">${d.name}</div><div class="mut" style="font-size:11.5px">${d.id} · score ${d.score} · ${d.trips} trips</div><div class="mut ell" style="font-size:11.5px">${d.phone} · ${d.email}</div></div></div>` : "—")}
+    ${ttlCard("Vehicle", v ? `<span class="link" onclick="go('vehicleDetail',${v._i})">Details</span>` : "", v ? kvBox([["Vehicle ID", v.id], ["VIN", v.vin], ["Make", v.make], ["Device", v.dev]]) : "—")}
+    ${ttlCard("Fleet & Insurer", "", kvBox([["Fleet", ST.role.org], ["Fleet code", ST.role.code], ["Insurer", "Apex Mutual Insurance"], ["Policy", "DRPTX204811"]]))}` };
+};
+
+/* ---------- FM: IFTA ---------- */
+SCR.ifta = () => { const D = db(), sub = ST.iftaTab || "miles"; const byJ = {}; D.ifta.forEach(r => byJ[r.jur] = (byJ[r.jur] || 0) + r.miles); const mx = Math.max(...Object.values(byJ)); const C = ["#22D3EE", "#A3E635", "#A78BFA", "#FB923C", "#F472B6", "#60A5FA"]; return { head: headTab("IFTA", "Miles and fuel by state"), body: `
+  <div class="seg" style="margin-bottom:12px"><button class="${sub === "miles" ? "on" : ""}" onclick="ST.iftaTab='miles';render()">Mileage Report</button><button class="${sub === "fuel" ? "on" : ""}" onclick="ST.iftaTab='fuel';render()">Fuel Transaction</button></div>
+  <div class="row" style="gap:8px;margin-bottom:12px">${rangeChip()}<span class="grow"></span><span class="mut" style="font-size:11.5px;font-weight:700">Q4 2026</span></div>
+  ${sub === "miles" ? `${ttlCard("Miles by jurisdiction", `<span class="mut" style="font-size:11px;font-weight:700">${num(Math.round(Object.values(byJ).reduce((a, b) => a + b, 0)))} mi total</span>`, Object.entries(byJ).sort((a, b) => b[1] - a[1]).map(([j, m], i) => meter(j, Math.round(m), mx, C[i % 6])).join(""), "margin-top:0")}<div style="height:12px"></div>
+  ${mountList("ifta", { title: "Mileage Report", file: "IFTA_Mileage", size: 8, ph: "Search vehicle, IMEI, VIN…", rows: () => db().ifta, inHead: ["cvid", "jur", "miles"], show: 4,
+    card: r => ({ icon: `<div class="li-ic" style="background:rgba(34,211,238,.1);color:#22D3EE">${r.cvid}</div>`, t: `Vehicle ${r.cvid}`, s: r.jur, m: `<div class="big">${dec(r.miles, 1)}</div><span class="mut" style="font-size:10.5px;font-weight:700">miles</span>` }),
+    cols: [{ k: "cvid", l: "Custom Vehicle ID", v: r => r.cvid, flt: "t" }, { k: "imei", l: "IMEI", v: r => r.imei, flt: "t" }, { k: "jur", l: "Jurisdiction", v: r => r.jur, flt: "dd", opts: ["Texas", "Oklahoma", "New Mexico", "Arizona", "California", "Louisiana"] }, { k: "miles", l: "Miles", v: r => dec(r.miles, 4) + " miles", raw: r => r.miles, flt: "t" }, { k: "vin", l: "VIN", v: r => r.vin, flt: "t" }, { k: "plate", l: "License Plate", v: r => r.plate, flt: "t" }] })}`
+  : mountList("fuel", { title: "Fuel Transactions", file: "IFTA_Fuel", size: 8, ph: "Search vehicle, vendor…", rows: () => db().fuel, inHead: ["vehicle", "amount"], show: 4,
+    card: r => ({ icon: `<div class="li-ic" style="background:rgba(251,146,60,.12)">${ic("fuel", 20, "#FB923C")}</div>`, t: r.vendor, s: `${r.vehicle} · ${fmtD(r.date)}`, m: `<div class="big">$${dec(r.amount)}</div><span class="mut" style="font-size:10.5px;font-weight:700">${dec(r.gallons, 1)} gal</span>` }),
+    cols: [{ k: "date", l: "Date", v: r => fmtD(r.date), raw: r => r.date, flt: "date" }, { k: "vehicle", l: "Vehicle", v: r => r.vehicle, flt: "t" }, { k: "jur", l: "Jurisdiction", v: r => r.jur, flt: "dd", opts: ["Texas", "Oklahoma", "New Mexico", "Arizona", "California", "Louisiana"] }, { k: "gallons", l: "Gallons", v: r => dec(r.gallons, 1), raw: r => r.gallons, flt: "t" }, { k: "amount", l: "Amount", v: r => "$" + dec(r.amount), raw: r => r.amount, flt: "t" }, { k: "vendor", l: "Vendor", v: r => r.vendor, flt: "t" }] })}`, fab: true }; };
+
+/* ---------- FM: document centre ---------- */
+SCR.docs = () => { const D = db(), sub = ST.docTab || "docs"; const T = [["docs", "Documents"], ["contracts", "All Contracts"], ["invoices", "All Invoices"], ["subs", "All Subscriptions"]]; return { head: headTab("Document Centre", "Contracts, invoices and files"), body: `
+  <div class="tabs2">${T.map(([k, l]) => `<button class="${sub === k ? "on" : ""}" onclick="ST.docTab='${k}';render()">${l} <span class="mut2">${D.docs.filter(d => d.cat === k).length}</span></button>`).join("")}</div>
+  ${mountList("docs_" + sub, { title: "Documents", file: "Documents", size: 8, ph: "Search document…", rows: () => db().docs.filter(d => d.cat === sub), inHead: ["name", "status"], show: 4, empty: "No documents found", emptyIcon: "folder", actions: [{ t: "Upload document", i: "upload", on: "toast('Choose a PDF / PNG / JPG (demo)')" }],
+    card: r => ({ icon: `<div class="li-ic" style="background:rgba(244,63,94,.1)">${ic("doc", 20, "#F87171")}</div>`, t: r.name, s: `${r.type} · ${r.size}`, m: bdg(r.status) }),
+    cols: [{ k: "id", l: "Document ID", v: r => r.id, flt: "t" }, { k: "name", l: "Document Name", v: r => r.name, flt: "t", w: true }, { k: "status", l: "Status", v: r => r.status, flt: "dd", opts: ["Uploaded", "Approved", "Rejected"], d: r => bdg(r.status) }, { k: "type", l: "Type", v: r => r.type, flt: "dd", opts: ["PDF", "PNG", "JPEG", "JPG"] }, { k: "size", l: "Size", v: r => r.size, flt: "t" }, { k: "at", l: "Uploaded At", v: r => fmtDT(r.at), raw: r => r.at, flt: "date" }, { k: "by", l: "Uploaded By", v: r => r.by, flt: "t" }] })}
+  <button class="btn gh" style="width:100%;margin-top:4px" onclick="toast('Choose a PDF / PNG / JPG (demo)')">${ic("upload", 18)} Upload document</button>`, fab: true }; };
+
+/* ---------- notifications + chat ---------- */
+function openNotifs() {
+  const fm = ST.role.kind === "fm";
+  const N = fm ? [["alert", "#F43F5E", "Impact detected", "VHC1158 · I-35 N · 4 min ago"], ["gauge", "#FB923C", "Speeding 74 mph", "VHC1161 · Ana Lopez · 12 min ago"], ["router", "#94A3B8", "Device connection lost", "DVC1104 · 1 h ago"], ["doc", "#60A5FA", "Invoice INV-2026-1188 approved", "Yesterday"]] : [["alert", "#F43F5E", "Severe impact alert", "Redline Logistics · 4 min ago"], ["alert", "#FB923C", "Impact alert", "Lonestar Haulers · 26 min ago"], ["chart", "#FBBF24", "Fleet score poor", "Pecos Valley Transport · 2 h ago"], ["truck", "#A3E635", "Fleet onboarding complete", "Summit Ridge Trucking · Yesterday"]];
+  sheet("Notifications", N.map(([i, c, t, s], k) => `<div class="opt"><div class="kic" style="width:40px;height:40px;border-radius:13px;background:${c}1F">${ic(i, 19, c)}</div><div class="grow"><div style="font-size:13.5px;font-weight:800">${t}</div><div class="mut" style="font-size:12px;font-weight:500">${s}</div></div>${k < 2 ? `<span style="width:8px;height:8px;border-radius:50%;background:var(--cy)"></span>` : ""}</div>`).join("") + `<button class="btn gh" style="width:100%;margin-top:10px" onclick="closeSheet();toast('All marked as read')">Mark all as read</button>`);
+}
+function openChat() {
+  sheet("DronaAIm Support", `<div style="border-radius:22px;padding:20px;background:linear-gradient(160deg,#0F2A44,#0B1426);border:1px solid var(--line)"><div style="font-size:24px;font-weight:800">Hi there! 👋</div><div class="mut" style="font-size:13.5px;margin-top:4px">How can we help you?</div></div>
+    ${[["msg", "Leave a message", "We'll reply as soon as we're back online."], ["mic", "Leave a voice message", "We'll get back to you as soon as possible."]].map(([i, t, s]) => `<div class="card pad row tap" style="gap:12px;margin-top:10px" onclick="${i === "mic" ? "voiceMsg()" : "textMsg()"}"><div class="kic" style="width:44px;height:44px;border-radius:14px;background:rgba(34,211,238,.12)">${ic(i, 20, "#22D3EE")}</div><div class="grow"><div style="font-size:14.5px;font-weight:800">${t}</div><div class="mut" style="font-size:12px">${s}</div></div></div>`).join("")}
+    <div class="mut2" style="text-align:center;font-size:11px;margin-top:12px">Messages go to the DronaAIm support team</div>`);
+}
+function textMsg() { sheet("Leave a message", `<textarea class="inp" style="height:120px;padding:12px;resize:none" placeholder="Type your message…"></textarea><button class="btn pri" style="width:100%;margin-top:12px" onclick="closeSheet();toast('Message sent to support (demo)')">${ic("send", 17, "#fff", 2.2)} Send</button>`); }
+function voiceMsg() { sheet("Voice message", `<div style="text-align:center;padding:10px 0 4px"><div class="row" style="justify-content:center;gap:3px;height:40px">${[8, 16, 28, 18, 34, 14, 24, 36, 16, 10, 22, 30, 14, 8, 20, 26].map((h, i) => `<i style="width:4px;height:${h}px;border-radius:4px;background:linear-gradient(#22D3EE,#6366F1);animation:fi ${.4 + i % 4 * .15}s ease infinite alternate"></i>`).join("")}</div><div style="font-size:24px;font-weight:800;margin-top:10px">0:07</div><div class="mut" style="font-size:12.5px">Recording… tap to stop</div><div style="width:76px;height:76px;border-radius:50%;margin:16px auto 0;background:linear-gradient(135deg,#F43F5E,#FB923C);display:grid;place-items:center;box-shadow:0 0 0 10px rgba(244,63,94,.14)" class="tap" onclick="closeSheet();toast('Voice message sent to support (demo)')">${ic("mic", 30, "#fff", 2.2)}</div></div>`); }
+
+/* ============================================================ render */
+function render(anim) {
+  closeSheet(true);
+  const c = cur(); if (!c) return;
+  const fn = SCR[c.s]; if (!fn) { console.warn("no screen", c.s); return; }
+  if (!["login", "forgot", "roles"].includes(c.s) && !ST.role) { ST.stack = [{ s: "login" }]; return render(); }
+  const out = fn(c.p);
+  const isTab = ST.role && ST.stack.length === 1 && !["login", "forgot", "roles"].includes(c.s);
+  const app = $("app");
+  const prevScroll = !anim && app.querySelector(".content") ? app.querySelector(".content").scrollTop : 0;
+  app.innerHTML = `${out.head || ""}${out.full && !out.head ? out.body : `<div class="content ${out.full ? "" : ""} ${anim ? "fade-in" : ""}" id="content">${out.body}</div>`}${isTab ? navBar() : ""}${isTab && out.fab ? `<div class="fab tap" onclick="openChat()">${ic("msg", 22, "#fff", 2.1)}</div>` : ""}`;
+  if (!anim) { const ct = app.querySelector(".content"); if (ct) ct.scrollTop = prevScroll; }
+}
+// status bar icons + clock
+$("sicons").innerHTML = `${ic("wifi", 15, "#E8EEF8", 2.2)}<svg width="16" height="12" viewBox="0 0 16 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="#E8EEF8"/><rect x="4.3" y="5.5" width="3" height="6.5" rx="1" fill="#E8EEF8"/><rect x="8.6" y="3" width="3" height="9" rx="1" fill="#E8EEF8"/><rect x="12.9" y="0" width="3" height="12" rx="1" fill="#E8EEF8"/></svg><svg width="24" height="12" viewBox="0 0 24 12"><rect x=".5" y=".5" width="20" height="11" rx="3" fill="none" stroke="#E8EEF8" opacity=".5"/><rect x="2" y="2" width="14" height="8" rx="1.8" fill="#E8EEF8"/></svg>`;
+const tick = () => { const d = new Date(); $("clock").textContent = `${d.getHours() % 12 || 12}:${pad2(d.getMinutes())}`; }; tick(); setInterval(tick, 30000);
+document.head.insertAdjacentHTML("beforeend", "<style>@keyframes spin{to{transform:rotate(360deg)}}</style>");
+
+/* deep link: ?r=fm&s=vehicles  (for screenshots / testing) */
+(() => {
+  const q = new URLSearchParams(location.search), r = q.get("r"), s = q.get("s"), p = q.get("p");
+  if (r) { ST.role = ROLES.find(x => x.id === r); ST.tab = NAV[ST.role.kind].some(n => n[0] === s) || TABS[ST.role.kind].some(t => t[0] === s) ? s : "dashboard"; ST.stack = [{ s: ST.tab }]; if (s && !TABS[ST.role.kind].some(t => t[0] === s) && s !== "more") ST.stack.push({ s, p: p !== null ? Number(p) : 0 }); if (s === "more") ST.stack = [{ s: "more" }], ST.tab = "more"; }
+  else ST.stack = [{ s: s === "roles" ? "roles" : "login" }];
+  render(true);
+})();
+</script>
+</body>
+</html>
