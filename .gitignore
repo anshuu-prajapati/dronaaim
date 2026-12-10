@@ -1,0 +1,5 @@
+# Agent working folders and local tool settings (never pushed)
+.claude/
+.gemini/
+.codex/
+.ai/

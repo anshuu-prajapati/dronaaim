@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DronaAIm – Android app UI concepts (pick one)</title>
+<!--
+  Five UI directions for the native Android (Kotlin + Jetpack Compose) DronaAIm app, three screens each.
+  All names, plates, numbers and places are DEMO DATA (made up). No real customer data is used, because this repo is public.
+  Open this file in a browser. Add ?only=a (b, c, d, e) to show just one concept (used to render the PNGs in images/).
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&family=Roboto:wght@400;500;700;900&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Inter,system-ui,sans-serif;background:#E9EDF3;color:#0F1E2E;padding:32px 28px 60px}
+  .pagehead{max-width:1240px;margin:0 auto 26px}
+  .pagehead h1{font-size:30px;font-weight:800;color:#0B2F4E;letter-spacing:-.4px}
+  .pagehead p{color:#5B6B7C;margin-top:6px;font-size:15px;line-height:1.5;max-width:900px}
+  .demo{display:inline-block;margin-top:10px;background:#FFF4D6;color:#8A5A00;border:1px solid #F3D58A;border-radius:8px;padding:5px 10px;font-size:12.5px;font-weight:600}
+  .concept{max-width:1240px;margin:0 auto 34px;background:#fff;border-radius:24px;padding:26px 28px 28px;box-shadow:0 10px 40px rgba(11,47,78,.08)}
+  .chead{display:flex;align-items:flex-start;gap:18px;margin-bottom:22px}
+  .cnum{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-weight:800;font-size:20px;color:#fff;flex:none}
+  .chead h2{font-size:22px;font-weight:800;letter-spacing:-.3px}
+  .chead .tag{color:#5B6B7C;font-size:14px;margin-top:3px}
+  .chead .meta{margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end;max-width:420px}
+  .sw{width:22px;height:22px;border-radius:7px;border:1px solid rgba(0,0,0,.08)}
+  .pill{font-size:11.5px;font-weight:700;border-radius:999px;padding:4px 10px;background:#EEF2F7;color:#3B4B5C}
+  .phones{display:flex;gap:30px;justify-content:center}
+  .pcap{text-align:center;font-size:12.5px;font-weight:700;color:#5B6B7C;margin-top:10px;letter-spacing:.3px;text-transform:uppercase}
+  .notes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-top:22px}
+  .note{background:#F6F8FB;border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.5;color:#33475B}
+  .note b{display:block;color:#0B2F4E;font-size:12px;letter-spacing:.5px;text-transform:uppercase;margin-bottom:4px}
+
+  /* phone frame */
+  .phone{width:384px;height:812px;border-radius:46px;background:#0B0D12;padding:12px;box-shadow:0 24px 50px rgba(10,20,40,.28),inset 0 0 0 2px #2A2E36;position:relative}
+  .scr{width:360px;height:788px;border-radius:36px;overflow:hidden;position:relative;display:flex;flex-direction:column}
+  .sb{height:34px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 22px 0 26px;font-size:13px;font-weight:600;position:relative;z-index:5}
+  .sb .cam{position:absolute;left:50%;top:9px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#0B0D12}
+  .gbar{position:absolute;bottom:7px;left:50%;width:118px;height:4px;margin-left:-59px;border-radius:4px;z-index:30}
+  .body{flex:1;overflow:visible;position:relative}
+  svg{display:block}
+  .row{display:flex;align-items:center}
+  .grow{flex:1;min-width:0}
+  .ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  /* ===== A · Midnight Pro ===== */
+  .A{font-family:Manrope,sans-serif;background:#070B16;color:#E8EEF8}
+  .A .sb{color:#E8EEF8}
+  .A .card{background:linear-gradient(180deg,#111A2E,#0D1424);border:1px solid rgba(255,255,255,.06);border-radius:22px}
+  .A .muted{color:#7D8BA5}
+  .A .nav{position:absolute;left:14px;right:14px;bottom:20px;height:64px;border-radius:22px;background:rgba(20,28,48,.86);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.08);display:flex;align-items:center;justify-content:space-around;z-index:20;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+  .A .nav i{display:flex;flex-direction:column;align-items:center;gap:3px;font-style:normal;font-size:10px;color:#6F7D96;font-weight:700}
+  .A .nav i.on{color:#22D3EE}
+  .A .nav i.on span.ic{background:rgba(34,211,238,.14);box-shadow:0 0 18px rgba(34,211,238,.35)}
+  .A .nav span.ic{width:42px;height:30px;border-radius:12px;display:grid;place-items:center}
+  .A .chip{font-size:11px;font-weight:700;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.06);color:#B9C5DA;border:1px solid rgba(255,255,255,.07)}
+  .A .chip.on{background:#22D3EE;color:#04202A;border-color:#22D3EE}
+
+  /* ===== B · Clean Daylight ===== */
+  .B{font-family:"Plus Jakarta Sans",sans-serif;background:#F4F6FB;color:#0E1A2B}
+  .B .card{background:#fff;border-radius:20px;box-shadow:0 6px 20px rgba(23,43,77,.06)}
+  .B .muted{color:#7A8699}
+  .B .nav{position:absolute;left:0;right:0;bottom:0;height:78px;background:#fff;border-top:1px solid #EDF0F5;display:flex;justify-content:space-around;padding-top:10px;z-index:20}
+  .B .nav i{display:flex;flex-direction:column;align-items:center;gap:4px;font-style:normal;font-size:10.5px;color:#98A3B3;font-weight:600}
+  .B .nav i.on{color:#2563EB}
+  .B .nav i.on::after{content:"";width:5px;height:5px;border-radius:50%;background:#2563EB}
+  .B .fchip{font-size:12px;font-weight:700;padding:8px 13px;border-radius:12px;background:#fff;color:#4A5568;box-shadow:0 2px 8px rgba(23,43,77,.06);white-space:nowrap}
+  .B .fchip.on{background:#0E1A2B;color:#fff}
+
+  /* ===== C · Live Ops Map ===== */
+  .C{font-family:Inter,sans-serif;background:#EEF1F4;color:#111}
+  .C .sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:26px 26px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.12);z-index:10}
+  .C .handle{width:40px;height:5px;border-radius:5px;background:#D7DCE2;margin:9px auto 6px}
+  .C .muted{color:#6B7380}
+  .C .fl{position:absolute;z-index:12;background:#fff;box-shadow:0 4px 16px rgba(0,0,0,.14)}
+  .C .seg{display:flex;background:#F1F3F5;border-radius:12px;padding:3px}
+  .C .seg span{flex:1;text-align:center;font-size:12px;font-weight:700;padding:7px 0;border-radius:9px;color:#555}
+  .C .seg span.on{background:#111;color:#fff}
+
+  /* ===== D · Material You Bento ===== */
+  .D{font-family:Roboto,sans-serif;background:#FBF8FF;color:#1B1B21}
+  .D .muted{color:#5D5E72}
+  .D .nav{position:absolute;left:0;right:0;bottom:0;height:84px;background:#F0EDF7;display:flex;justify-content:space-around;padding-top:12px;z-index:20}
+  .D .nav i{display:flex;flex-direction:column;align-items:center;gap:4px;font-style:normal;font-size:12px;color:#45464F;font-weight:500}
+  .D .nav i span.ic{width:58px;height:30px;border-radius:16px;display:grid;place-items:center}
+  .D .nav i.on span.ic{background:#DDE1FF}
+  .D .nav i.on{color:#1B1B21;font-weight:700}
+  .D .chip{font-size:13px;font-weight:500;padding:6px 12px;border-radius:8px;border:1px solid #767680;color:#45464F;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+  .D .chip.on{background:#DDE1FF;border-color:#DDE1FF;color:#001257}
+
+  /* ===== E · Vibrant Story ===== */
+  .E{font-family:Poppins,sans-serif;background:#FFF6F1;color:#1E1530}
+  .E .muted{color:#857A92}
+  .E .card{background:#fff;border-radius:20px;box-shadow:0 8px 24px rgba(120,40,60,.08)}
+  .E .grad{background:linear-gradient(135deg,#FF6A1A 0%,#FF2D74 60%,#B620E0 100%)}
+  .E .nav{position:absolute;left:0;right:0;bottom:0;height:78px;background:#fff;display:flex;justify-content:space-around;align-items:flex-start;padding-top:12px;z-index:20;box-shadow:0 -6px 20px rgba(120,40,60,.08)}
+  .E .nav i{display:flex;flex-direction:column;align-items:center;gap:3px;font-style:normal;font-size:10.5px;color:#A79DB2;font-weight:600}
+  .E .nav i.on{color:#FF2D74}
+
+  .cmp{max-width:1240px;margin:0 auto;background:#fff;border-radius:24px;padding:24px 28px;box-shadow:0 10px 40px rgba(11,47,78,.08)}
+  .cmp h2{font-size:20px;font-weight:800;color:#0B2F4E;margin-bottom:12px}
+  .cmp table{width:100%;border-collapse:collapse;font-size:13.5px}
+  .cmp th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.5px;color:#5B6B7C;padding:10px;border-bottom:2px solid #E6EBF1}
+  .cmp td{padding:11px 10px;border-bottom:1px solid #EEF1F5;vertical-align:top;line-height:1.45}
+  .stars{color:#F59E0B;letter-spacing:1px}
+</style>
+</head>
+<body>
+<div class="pagehead" id="head">
+  <h1>DronaAIm app — 5 UI concepts to choose from</h1>
+  <p>Native Android app in <b>Kotlin + Jetpack Compose</b>. Every concept is designed for the phone first (thumb-reachable bottom navigation, cards, bottom sheets, swipe), not a shrunk web portal. Each shows three key screens. Pick one (or mix: e.g. "D's layout with A's dark colours") and we build the app on it.</p>
+  <span class="demo">All names, vehicles, plates and numbers below are demo data.</span>
+</div>
+<div id="root"></div>
+<div class="cmp" id="cmp"></div>
+
+<script>
+/* ---------- tiny helpers ---------- */
+const P = {
+  home:"M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z",
+  truck:"M1.5 6.5h12v9.5h-12zM13.5 9.5h4l3 3.2V16h-7zM5.5 19.5a1.8 1.8 0 1 0 0-3.6 1.8 1.8 0 0 0 0 3.6zM17 19.5a1.8 1.8 0 1 0 0-3.6 1.8 1.8 0 0 0 0 3.6z",
+  alert:"M12 3.5 2.5 20h19zM12 10v4.5M12 17.3v.2",
+  route:"M6 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM6 16v-5a4 4 0 0 1 4-4h6M18 8v5a4 4 0 0 1-4 4H8",
+  grid:"M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
+  map:"M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14",
+  shield:"M12 3 4.5 6v6c0 4.8 3.3 7.9 7.5 9 4.2-1.1 7.5-4.2 7.5-9V6z",
+  user:"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 21a7.5 7.5 0 0 1 15 0",
+  users:"M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20a6.5 6.5 0 0 1 13 0M16 4.3a3.5 3.5 0 0 1 0 6.4M18 14a6.5 6.5 0 0 1 3.5 6",
+  bell:"M6 9.5a6 6 0 1 1 12 0c0 5.5 2 7 2 7H4s2-1.5 2-7zM10 20a2 2 0 0 0 4 0",
+  search:"M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20.5 20.5 16 16",
+  filter:"M4 6h16M7 12h10M10 18h4",
+  chev:"M9 6l6 6-6 6", back:"M15 6l-6 6 6 6", down:"M6 9l6 6 6-6",
+  phone:"M5 4h3.5l2 5-2.4 1.5a11 11 0 0 0 5.4 5.4L15 13.5l5 2V19a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2",
+  gauge:"M12 14l4.5-4.5M3.5 18a9 9 0 1 1 17 0",
+  pin:"M12 21s7-6.3 7-11.5a7 7 0 1 0-14 0C5 14.7 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z",
+  bolt:"M13 2 4.5 13.5H11L10 22l8.5-11.5H12z",
+  fuel:"M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M14 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3M7 7h4",
+  doc:"M7 3h7l5 5v13H7zM14 3v5h5",
+  mic:"M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zM5 11a7 7 0 0 0 14 0M12 18v3",
+  spark:"M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z",
+  cam:"M3 7.5h12v9H3zM15 10.5l6-3v9l-6-3",
+  check:"M5 12.5l4.5 4.5L19.5 7",
+  x:"M6 6l12 12M18 6 6 18",
+  clock:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3.5 2",
+  send:"M4 12 20 4l-5 16-3.5-6.5z",
+  trophy:"M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 21h7M12 17v4",
+  wifi:"M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M9 16a4.5 4.5 0 0 1 6 0M12 19.5v.1",
+  circleAlert:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 8v5M12 16v.3",
+  brake:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z",
+  turn:"M4 20V11a5 5 0 0 1 5-5h9M14 2l4 4-4 4",
+  plus:"M12 5v14M5 12h14", dots:"M5 12h.01M12 12h.01M19 12h.01",
+  chart:"M4 20V11M10 20V5M16 20v-7M21.5 20h-19",
+  share:"M18 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8.6 13.5l6.8 4M15.4 6.5l-6.8 4",
+  msg:"M4 5h16v11H9l-5 4z", nav:"M3 11 21 3l-8 18-2-8z", layers:"M12 3 2 8l10 5 10-5zM2 13l10 5 10-5M2 17.5l10 5 10-5",
+  menu:"M4 7h16M4 12h16M4 17h16", target:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 12h.01",
+  star:"M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z",
+  up:"M7 14l5-5 5 5", dn:"M7 10l5 5 5-5", play:"M8 5.5v13l10.5-6.5z", calendar:"M4 6h16v14H4zM4 10h16M8 3v4M16 3v4",
+  sos:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7.5v5.5M12 16v.3"
+};
+const ic = (n, s = 20, c = "currentColor", w = 1.9, fill = "none") =>
+  `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${n === "play" || n === "star" && fill !== "none" ? c : fill}" stroke="${n === "play" ? "none" : c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"><path d="${P[n]}"/></svg>`;
+let gid = 0;
+const ring = (size, stroke, pct, c1, c2, track, inner = "") => {
+  const r = (size - stroke) / 2, C = 2 * Math.PI * r, id = "g" + (gid++);
+  return `<div style="position:relative;width:${size}px;height:${size}px">
+  <svg width="${size}" height="${size}" style="transform:rotate(-90deg)"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs>
+  <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${track}" stroke-width="${stroke}"/>
+  <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="url(#${id})" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${C * pct} ${C}"/></svg>
+  <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center">${inner}</div></div>`;
+};
+const spark = (w, h, data, color, fillTo = 0.25, sw = 2.2, dots = false) => {
+  const mn = Math.min(...data), mx = Math.max(...data), id = "s" + (gid++);
+  const pts = data.map((v, i) => [i * (w / (data.length - 1)), h - 4 - ((v - mn) / ((mx - mn) || 1)) * (h - 10)]);
+  const d = pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
+  return `<svg width="${w}" height="${h}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity="${fillTo}"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs>
+  <path d="${d} L${w} ${h} L0 ${h}Z" fill="url(#${id})"/><path d="${d}" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round"/>
+  ${dots ? `<circle cx="${pts.at(-1)[0] - 3}" cy="${pts.at(-1)[1]}" r="4.5" fill="${color}" stroke="#fff" stroke-width="2"/>` : ""}</svg>`;
+};
+const bars = (w, h, data, color, gap = 4, radius = 4, hi = -1, hiColor) => {
+  const bw = (w - gap * (data.length - 1)) / data.length, mx = Math.max(...data);
+  return `<svg width="${w}" height="${h}">${data.map((v, i) => { const bh = Math.max(4, v / mx * h); return `<rect x="${i * (bw + gap)}" y="${h - bh}" width="${bw}" height="${bh}" rx="${radius}" fill="${i === hi ? hiColor : color}"/>`; }).join("")}</svg>`;
+};
+const avatar = (t, s, bg, fg = "#fff", fs) => `<div style="width:${s}px;height:${s}px;border-radius:50%;background:${bg};color:${fg};display:grid;place-items:center;font-weight:700;font-size:${fs || s * .38}px;flex:none">${t}</div>`;
+const sbar = (color) => `<div class="sb" style="color:${color}"><span>9:41</span><span class="cam"></span><span class="row" style="gap:5px">${ic("wifi", 15, color, 2.2)}<svg width="16" height="12" viewBox="0 0 16 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="${color}"/><rect x="4.3" y="5.5" width="3" height="6.5" rx="1" fill="${color}"/><rect x="8.6" y="3" width="3" height="9" rx="1" fill="${color}"/><rect x="12.9" y="0" width="3" height="12" rx="1" fill="${color}"/></svg><svg width="24" height="12" viewBox="0 0 24 12"><rect x=".5" y=".5" width="20" height="11" rx="3" fill="none" stroke="${color}" opacity=".5"/><rect x="2" y="2" width="14" height="8" rx="1.8" fill="${color}"/><rect x="21.5" y="4" width="2" height="4" rx="1" fill="${color}" opacity=".5"/></svg></span></div>`;
+const phone = (cls, statusColor, inner, cap, gbar = "#000") => `<div><div class="phone"><div class="scr ${cls}">${sbar(statusColor)}<div class="body">${inner}</div><div class="gbar" style="background:${gbar}"></div></div></div><div class="pcap">${cap}</div></div>`;
+
+/* map art: roads, blocks, water, park; optional route + markers */
+function mapArt(w, h, t, extra = "") {
+  const th = {
+    dark: { bg: "#0B1324", block: "#0F1A2F", road: "#1B2943", major: "#243656", water: "#08223A", park: "#0D2230", label: "#3F5375" },
+    light: { bg: "#EEF0F3", block: "#E3E6EA", road: "#FFFFFF", major: "#FFE8A6", water: "#AADAFF", park: "#CFEFD6", label: "#9AA3AE" },
+  }[t];
+  const roads = [];
+  for (let x = -20; x < w + 40; x += 62) roads.push(`<path d="M${x} -10 L${x + 34} ${h + 10}" stroke="${th.road}" stroke-width="7"/>`);
+  for (let y = 20; y < h + 40; y += 70) roads.push(`<path d="M-10 ${y} L${w + 10} ${y - 26}" stroke="${th.road}" stroke-width="7"/>`);
+  return `<svg width="${w}" height="${h}" style="position:absolute;left:0;top:0">
+  <rect width="${w}" height="${h}" fill="${th.bg}"/>
+  <path d="M-20 ${h * .72} C ${w * .25} ${h * .62}, ${w * .45} ${h * .86}, ${w + 20} ${h * .7} L ${w + 20} ${h * .8} C ${w * .5} ${h * .95}, ${w * .2} ${h * .74}, -20 ${h * .84}Z" fill="${th.water}"/>
+  <rect x="${w * .58}" y="${h * .14}" width="${w * .26}" height="${h * .12}" rx="10" fill="${th.park}" transform="rotate(-12 ${w * .7} ${h * .2})"/>
+  <rect x="${w * .06}" y="${h * .42}" width="${w * .2}" height="${h * .09}" rx="10" fill="${th.park}" transform="rotate(-12 ${w * .16} ${h * .46})"/>
+  ${roads.join("")}
+  <path d="M-10 ${h * .36} C ${w * .3} ${h * .3}, ${w * .6} ${h * .44}, ${w + 10} ${h * .3}" stroke="${th.major}" stroke-width="11" fill="none"/>
+  <path d="M${w * .46} -10 C ${w * .5} ${h * .3}, ${w * .36} ${h * .6}, ${w * .5} ${h + 10}" stroke="${th.major}" stroke-width="11" fill="none"/>
+  <text x="${w * .62}" y="${h * .33}" font-size="10" fill="${th.label}" font-family="Inter" font-weight="700" transform="rotate(-8 ${w * .62} ${h * .33})">I-35 N</text>
+  <text x="${w * .08}" y="${h * .25}" font-size="10" fill="${th.label}" font-family="Inter" font-weight="600">DOWNTOWN</text>
+  ${extra}</svg>`;
+}
+const truckPin = (x, y, color, rot = 0, glow = false) => `<g transform="translate(${x} ${y})">${glow ? `<circle r="16" fill="${color}" opacity=".18"/><circle r="9" fill="${color}" opacity=".35"/>` : `<circle r="13" fill="${color}" opacity=".15"/>`}<circle r="8" fill="${color}" stroke="#fff" stroke-width="2.5"/><path d="M0 -4.5 L3.4 3.2 L0 1.6 L-3.4 3.2Z" fill="#fff" transform="rotate(${rot})"/></g>`;
+
+/* ---------- demo data ---------- */
+const FLEETS = [
+  ["Redline Logistics", "RL", 71.4, "HIGH", 0.21, 142, "#F43F5E"],
+  ["Lonestar Haulers", "LH", 84.9, "MEDIUM", 0.12, 96, "#F59E0B"],
+  ["BlueRiver Freight", "BF", 93.2, "LOW", 0.04, 214, "#10B981"],
+  ["Pecos Valley Transport", "PV", 88.1, "MEDIUM", 0.09, 58, "#F59E0B"],
+  ["Gulfline Carriers", "GC", 96.7, "LOW", 0.02, 131, "#10B981"],
+];
+const TREND = [88, 89, 88.5, 90, 89.2, 90.8, 91.5, 90.9, 92, 91.6, 92.8, 92.4];
+
+/* =========================================================
+   A · MIDNIGHT PRO — dark, premium, glowing data
+   ========================================================= */
+const A1 = () => `
+<div style="padding:6px 18px 0">
+  <div class="row" style="gap:12px">
+    ${avatar("RJ", 40, "linear-gradient(135deg,#22D3EE,#6366F1)")}
+    <div class="grow"><div class="muted" style="font-size:12px;font-weight:600">Good evening,</div><div style="font-size:17px;font-weight:800">Rushikesh</div></div>
+    <div style="width:42px;height:42px;border-radius:14px;background:#111A2E;border:1px solid rgba(255,255,255,.07);display:grid;place-items:center;position:relative">${ic("bell", 20, "#C9D4E8")}<span style="position:absolute;top:9px;right:10px;width:8px;height:8px;border-radius:50%;background:#F43F5E;box-shadow:0 0 8px #F43F5E"></span></div>
+  </div>
+  <div class="card" style="margin-top:16px;padding:16px;position:relative;overflow:hidden">
+    <div style="position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(34,211,238,.22),transparent 65%)"></div>
+    <div class="row" style="justify-content:space-between"><span class="muted" style="font-size:12px;font-weight:700;letter-spacing:.6px">PORTFOLIO SAFETY</span><span class="chip">Last 30 days ▾</span></div>
+    <div class="row" style="gap:16px;margin-top:10px">
+      ${ring(116, 11, .924, "#22D3EE", "#A3E635", "rgba(255,255,255,.07)", `<div style="font-size:30px;font-weight:800;letter-spacing:-1px">92.4</div><div class="muted" style="font-size:10.5px;font-weight:700">/ 100</div>`)}
+      <div class="grow">
+        <div style="display:inline-flex;gap:4px;align-items:center;background:rgba(163,230,53,.12);color:#A3E635;font-size:11.5px;font-weight:800;padding:4px 8px;border-radius:8px">${ic("up", 13, "#A3E635", 3)} +1.8 this month</div>
+        <div style="margin-top:10px">${spark(160, 58, TREND, "#22D3EE", .35, 2.4, true)}</div>
+        <div class="muted" style="font-size:10.5px;margin-top:2px">48 fleets · 1,284 vehicles</div>
+      </div>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
+    ${[["truck", "Fleets", "48", "+3 new", "#22D3EE"], ["users", "Drivers", "1,936", "1,702 active", "#A78BFA"], ["route", "Trips today", "2,520", "312 live now", "#A3E635"], ["wifi", "Devices", "97%", "1,251 linked", "#FB923C"]].map(([i, l, v, s, c]) => `
+    <div class="card" style="padding:13px">
+      <div class="row" style="justify-content:space-between"><div style="width:32px;height:32px;border-radius:10px;background:${c}1F;display:grid;place-items:center">${ic(i, 17, c)}</div>${spark(56, 22, [3, 5, 4, 6, 5, 7, 8], c, .0, 1.8)}</div>
+      <div style="font-size:22px;font-weight:800;margin-top:10px;letter-spacing:-.5px">${v}</div>
+      <div class="row" style="justify-content:space-between"><span class="muted" style="font-size:11.5px;font-weight:600">${l}</span><span style="font-size:10.5px;color:${c};font-weight:700">${s}</span></div>
+    </div>`).join("")}
+  </div>
+  <div style="margin-top:12px;border-radius:20px;padding:13px;background:linear-gradient(135deg,rgba(244,63,94,.2),rgba(244,63,94,.05));border:1px solid rgba(244,63,94,.35);display:flex;gap:12px;align-items:center">
+    <div style="width:40px;height:40px;border-radius:13px;background:#F43F5E;display:grid;place-items:center;box-shadow:0 0 18px rgba(244,63,94,.6)">${ic("alert", 20, "#fff", 2.2)}</div>
+    <div class="grow"><div style="font-size:13.5px;font-weight:800">Severe impact · TX-4821</div><div style="font-size:11.5px;color:#F9A8B8">Redline Logistics · I-35 N · 4 min ago</div></div>
+    <div style="background:#fff;color:#0A0F1C;font-weight:800;font-size:12px;padding:8px 12px;border-radius:11px">Review</div>
+  </div>
+  <div class="row" style="justify-content:space-between;margin-top:16px"><span style="font-size:15px;font-weight:800">Riskiest fleets</span><span style="color:#22D3EE;font-size:12px;font-weight:700">See all</span></div>
+  ${FLEETS.slice(0, 2).map(f => `<div class="row" style="gap:11px;margin-top:10px"><div style="width:38px;height:38px;border-radius:12px;background:#16213A;display:grid;place-items:center;font-weight:800;font-size:12px;color:#C9D4E8">${f[1]}</div><div class="grow"><div style="font-size:13.5px;font-weight:700">${f[0]}</div><div style="height:5px;border-radius:5px;background:rgba(255,255,255,.06);margin-top:6px"><div style="height:5px;border-radius:5px;width:${f[2]}%;background:${f[6]}"></div></div></div><div style="font-size:16px;font-weight:800;color:${f[6]}">${f[2]}</div></div>`).join("")}
+</div>
+<div class="nav">${[["home", "Home", 1], ["truck", "Fleets"], ["alert", "FNOL"], ["route", "Trips"], ["grid", "More"]].map(([i, l, on]) => `<i class="${on ? "on" : ""}"><span class="ic">${ic(i, 21)}</span>${l}</i>`).join("")}</div>`;
+
+const A2 = () => `
+<div style="padding:4px 16px 0">
+  <div class="row" style="gap:10px">
+    <div style="width:40px;height:40px;border-radius:13px;background:#111A2E;display:grid;place-items:center">${ic("back", 20, "#C9D4E8")}</div>
+    <div class="grow"><div style="font-size:16px;font-weight:800">FNOL-20931</div><div class="muted" style="font-size:11.5px">Today · 14:32:08 CST</div></div>
+    <div style="width:40px;height:40px;border-radius:13px;background:#111A2E;display:grid;place-items:center">${ic("share", 18, "#C9D4E8")}</div>
+  </div>
+  <div style="margin-top:14px;height:186px;border-radius:22px;overflow:hidden;position:relative;background:linear-gradient(180deg,#2B3A5A 0%,#3A4B6C 42%,#1D2433 43%,#0D1220 100%)">
+    <svg width="328" height="186" style="position:absolute"><path d="M164 80 L40 186 M164 80 L288 186" stroke="#6B7A99" stroke-width="2"/><path d="M164 80 L164 186" stroke="#E9C46A" stroke-width="3" stroke-dasharray="14 12"/><rect x="132" y="66" width="64" height="30" rx="6" fill="#56627F"/><rect x="140" y="72" width="48" height="12" rx="3" fill="#2A3550"/><circle cx="142" cy="92" r="3" fill="#F43F5E"/><circle cx="186" cy="92" r="3" fill="#F43F5E"/></svg>
+    <div style="position:absolute;inset:0;background:linear-gradient(180deg,transparent 50%,rgba(0,0,0,.6))"></div>
+    <span style="position:absolute;left:12px;top:12px;background:rgba(0,0,0,.55);font-size:11px;font-weight:700;padding:5px 9px;border-radius:8px">● REC · Front cam</span>
+    <div style="position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:50%;background:rgba(255,255,255,.18);backdrop-filter:blur(6px);display:grid;place-items:center;border:1px solid rgba(255,255,255,.35)">${ic("play", 24, "#fff")}</div>
+    <div style="position:absolute;left:12px;right:12px;bottom:10px" class="row"><span style="font-size:11.5px;font-weight:700">14:32:08 · 52 mph</span><span class="grow"></span><span style="font-size:11px" class="muted">0:12 / 0:30</span></div>
+  </div>
+  <div class="row" style="gap:8px;margin-top:12px">
+    <span style="background:#F43F5E;color:#fff;font-size:11.5px;font-weight:800;padding:6px 10px;border-radius:9px;box-shadow:0 0 14px rgba(244,63,94,.5)">SEVERE IMPACT</span>
+    <span class="chip">Peak 2.8 g</span><span class="chip">Airbag: no</span>
+  </div>
+  <div class="card" style="margin-top:12px;padding:13px">
+    <div class="row" style="justify-content:space-between"><span style="font-size:12.5px;font-weight:800">G-force</span><span class="muted" style="font-size:11px">±10 s around impact</span></div>
+    <div style="margin-top:8px">${spark(300, 64, [0.2, .3, .25, .4, .3, .5, .9, 2.8, 1.6, .8, .5, .3, .35, .2], "#F43F5E", .35, 2.2)}</div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
+    ${[["Vehicle", "TX-4821", "truck"], ["Driver", "Marcus Reed", "user"], ["Fleet", "Redline Logistics", "shield"], ["Location", "I-35 N, Austin TX", "pin"]].map(([l, v, i]) => `<div class="card" style="padding:10px 11px;border-radius:16px"><div class="row" style="gap:6px" >${ic(i, 14, "#7D8BA5")}<span class="muted" style="font-size:10.5px;font-weight:700">${l.toUpperCase()}</span></div><div class="ell" style="font-size:13px;font-weight:700;margin-top:4px">${v}</div></div>`).join("")}
+  </div>
+  <div class="card" style="margin-top:10px;padding:12px 13px">
+    ${[["14:31:52", "Hard braking · 61 → 38 mph", "#FB923C"], ["14:32:08", "Impact detected · 2.8 g", "#F43F5E"], ["14:32:40", "Vehicle stopped · engine on", "#22D3EE"]].map(([t, x, c], i) => `<div class="row" style="gap:10px;${i ? "margin-top:9px" : ""}"><span style="width:9px;height:9px;border-radius:50%;background:${c};box-shadow:0 0 8px ${c}"></span><span class="muted" style="font-size:11.5px;font-weight:700;width:58px">${t}</span><span style="font-size:12.5px;font-weight:600">${x}</span></div>`).join("")}
+  </div>
+</div>
+<div style="position:absolute;left:0;right:0;bottom:0;padding:12px 16px 26px;background:linear-gradient(180deg,rgba(7,11,22,0),#070B16 30%);display:flex;gap:10px;z-index:20">
+  <div style="flex:1;height:50px;border-radius:16px;border:1px solid rgba(255,255,255,.15);display:grid;place-items:center;font-weight:800;font-size:14px">Dismiss</div>
+  <div style="flex:1.6;height:50px;border-radius:16px;background:linear-gradient(135deg,#22D3EE,#6366F1);display:grid;place-items:center;font-weight:800;font-size:14px;color:#fff;box-shadow:0 8px 24px rgba(34,211,238,.35)">Send to Claims →</div>
+</div>`;
+
+const A3 = () => `
+${mapArt(360, 754, "dark", `
+  <path d="M40 560 C 120 470, 150 400, 180 330 S 260 210, 320 150" stroke="#22D3EE" stroke-width="4" fill="none" stroke-linecap="round" opacity=".9"/>
+  <path d="M40 560 C 120 470, 150 400, 180 330 S 260 210, 320 150" stroke="#22D3EE" stroke-width="14" fill="none" stroke-linecap="round" opacity=".15"/>
+  ${truckPin(180, 330, "#22D3EE", 35, true)}${truckPin(92, 250, "#A3E635", 120, true)}${truckPin(270, 420, "#A3E635", -40, true)}${truckPin(300, 270, "#FB923C", 0, true)}${truckPin(60, 400, "#6B7A99", 0)}${truckPin(230, 190, "#A3E635", 70, true)}`)}
+<div style="position:absolute;left:14px;right:14px;top:6px;z-index:12">
+  <div class="row" style="gap:10px;height:48px;border-radius:16px;background:rgba(17,26,46,.92);border:1px solid rgba(255,255,255,.08);padding:0 14px">${ic("search", 19, "#7D8BA5")}<span class="muted grow" style="font-size:13.5px">Search vehicle, driver, plate…</span>${ic("layers", 19, "#C9D4E8")}</div>
+  <div class="row" style="gap:7px;margin-top:10px"><span class="chip on">All 48</span><span class="chip">● Moving 31</span><span class="chip">Idle 9</span><span class="chip">Offline 8</span></div>
+</div>
+<div style="position:absolute;right:14px;top:330px;z-index:12;display:flex;flex-direction:column;gap:8px">${["target", "plus"].map(i => `<div style="width:42px;height:42px;border-radius:13px;background:rgba(17,26,46,.92);border:1px solid rgba(255,255,255,.08);display:grid;place-items:center">${ic(i, 19, "#C9D4E8")}</div>`).join("")}</div>
+<div style="position:absolute;left:10px;right:10px;bottom:16px;z-index:15;border-radius:26px;background:rgba(14,21,38,.96);border:1px solid rgba(255,255,255,.08);padding:8px 16px 16px;box-shadow:0 -10px 40px rgba(0,0,0,.5)">
+  <div style="width:38px;height:4px;border-radius:4px;background:#2A3754;margin:0 auto 12px"></div>
+  <div class="row" style="gap:12px">
+    <div style="width:46px;height:46px;border-radius:15px;background:rgba(34,211,238,.14);display:grid;place-items:center">${ic("truck", 24, "#22D3EE")}</div>
+    <div class="grow"><div style="font-size:15.5px;font-weight:800">TX-4821</div><div class="muted" style="font-size:11.5px">Freightliner Cascadia · Redline</div></div>
+    <span style="background:rgba(163,230,53,.14);color:#A3E635;font-size:11px;font-weight:800;padding:5px 9px;border-radius:8px">● MOVING</span>
+  </div>
+  <div class="row" style="margin-top:14px;gap:8px">
+    ${[["58", "mph", "Speed"], ["3h 12m", "", "Driving"], ["72%", "", "Fuel"], ["96", "", "Score"]].map(([v, u, l]) => `<div style="flex:1;background:#121C31;border-radius:14px;padding:9px 6px;text-align:center"><div style="font-size:16px;font-weight:800">${v}<span style="font-size:10px" class="muted"> ${u}</span></div><div class="muted" style="font-size:10px;font-weight:700;margin-top:1px">${l}</div></div>`).join("")}
+  </div>
+  <div class="row" style="gap:10px;margin-top:12px">${avatar("MR", 36, "#334155")}<div class="grow"><div style="font-size:13px;font-weight:700">Marcus Reed</div><div class="muted" style="font-size:11px">I-35 N near Round Rock, TX</div></div>
+  <div style="width:42px;height:42px;border-radius:13px;background:#A3E635;display:grid;place-items:center">${ic("phone", 19, "#0A0F1C", 2.2)}</div><div style="width:42px;height:42px;border-radius:13px;background:#22D3EE;display:grid;place-items:center">${ic("nav", 19, "#0A0F1C", 2.2)}</div></div>
+</div>`;
+
+/* =========================================================
+   B · CLEAN DAYLIGHT — light fintech
+   ========================================================= */
+const B1 = () => `
+<div style="padding:4px 18px 0">
+  <div class="row" style="gap:11px">
+    ${avatar("RJ", 42, "#E0E9FF", "#2563EB")}
+    <div class="grow"><div style="font-size:17px;font-weight:800">Hi Rushikesh 👋</div><div class="muted" style="font-size:12px;font-weight:600">Apex Mutual Insurance ▾</div></div>
+    <div style="width:42px;height:42px;border-radius:50%;background:#fff;box-shadow:0 2px 10px rgba(23,43,77,.08);display:grid;place-items:center;position:relative">${ic("bell", 20, "#0E1A2B")}<span style="position:absolute;top:8px;right:9px;width:9px;height:9px;border-radius:50%;background:#EF4444;border:2px solid #fff"></span></div>
+  </div>
+  <div style="margin-top:16px;border-radius:24px;padding:18px;color:#fff;background:linear-gradient(135deg,#3B82F6 0%,#1D4ED8 55%,#1E3A8A 100%);position:relative;overflow:hidden;box-shadow:0 14px 30px rgba(37,99,235,.35)">
+    <div style="position:absolute;right:-40px;top:-50px;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.1)"></div>
+    <div style="position:absolute;right:30px;bottom:-70px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.07)"></div>
+    <div style="font-size:12.5px;opacity:.85;font-weight:600">Portfolio safety score</div>
+    <div class="row" style="gap:10px;margin-top:4px"><span style="font-size:40px;font-weight:800;letter-spacing:-1.5px">92.4</span><span style="background:rgba(255,255,255,.2);font-size:12px;font-weight:700;padding:4px 9px;border-radius:999px">▲ 1.8</span></div>
+    <div style="font-size:12px;opacity:.8">Better than 86% of portfolios · last 30 days</div>
+    <div style="margin-top:12px">${bars(290, 46, [60, 72, 65, 80, 74, 88, 70, 92, 85, 96, 90, 98], "rgba(255,255,255,.35)", 6, 4, 11, "#fff")}</div>
+  </div>
+  <div class="row" style="justify-content:space-between;margin-top:18px">
+    ${[["alert", "FNOL", "#EF4444", "3"], ["truck", "Fleets", "#2563EB"], ["route", "Trips", "#10B981"], ["wifi", "Devices", "#F59E0B"], ["chart", "Reports", "#8B5CF6"]].map(([i, l, c, b]) => `<div style="display:flex;flex-direction:column;align-items:center;gap:6px;position:relative"><div style="width:54px;height:54px;border-radius:18px;background:#fff;box-shadow:0 4px 14px rgba(23,43,77,.07);display:grid;place-items:center">${ic(i, 23, c)}</div>${b ? `<span style="position:absolute;top:-4px;right:-2px;background:#EF4444;color:#fff;font-size:10px;font-weight:800;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;border:2px solid #F4F6FB">${b}</span>` : ""}<span style="font-size:11.5px;font-weight:700;color:#4A5568">${l}</span></div>`).join("")}
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px">
+    ${[["Vehicles", "1,284", "1,102 active", "#2563EB", "truck"], ["Drivers", "1,936", "+42 this month", "#10B981", "users"]].map(([l, v, s, c, i]) => `<div class="card" style="padding:14px"><div class="row" style="gap:8px"><div style="width:30px;height:30px;border-radius:10px;background:${c}14;display:grid;place-items:center">${ic(i, 16, c)}</div><span class="muted" style="font-size:12px;font-weight:700">${l}</span></div><div style="font-size:23px;font-weight:800;margin-top:9px;letter-spacing:-.6px">${v}</div><div style="font-size:11.5px;color:${c};font-weight:700">${s}</div></div>`).join("")}
+  </div>
+  <div class="row" style="justify-content:space-between;margin-top:18px"><span style="font-size:16px;font-weight:800">Recent FNOL alerts</span><span style="color:#2563EB;font-size:12.5px;font-weight:700">View all</span></div>
+  ${[["Severe impact", "TX-4821 · Redline Logistics", "4m", "#EF4444"], ["Harsh braking", "TX-1170 · Lonestar Haulers", "26m", "#F59E0B"]].map(([t, s, a, c]) => `<div class="card row" style="gap:12px;padding:10px;margin-top:10px"><div style="width:58px;height:46px;border-radius:12px;background:linear-gradient(180deg,#5B6B8C 0 45%,#2B3346 45%);position:relative;display:grid;place-items:center">${ic("play", 16, "#fff")}</div><div class="grow"><div style="font-size:13.5px;font-weight:800">${t}</div><div class="muted ell" style="font-size:11.5px">${s}</div></div><div style="text-align:right"><span style="background:${c}18;color:${c};font-size:10.5px;font-weight:800;padding:4px 8px;border-radius:8px">${c === "#EF4444" ? "MAJOR" : "MINOR"}</span><div class="muted" style="font-size:11px;margin-top:5px">${a} ago</div></div></div>`).join("")}
+</div>
+<div class="nav">${[["home", "Home", 1], ["truck", "Fleets"], ["alert", "FNOL"], ["route", "Trips"], ["grid", "More"]].map(([i, l, on]) => `<i class="${on ? "on" : ""}">${ic(i, 22)}${l}</i>`).join("")}</div>`;
+
+const B2 = () => `
+<div style="padding:4px 18px 0">
+  <div class="row"><div class="grow"><div style="font-size:24px;font-weight:800;letter-spacing:-.5px">Fleets</div><div class="muted" style="font-size:12.5px;font-weight:600">48 insured fleets · updated just now</div></div><div style="width:42px;height:42px;border-radius:14px;background:#0E1A2B;display:grid;place-items:center">${ic("plus", 20, "#fff", 2.4)}</div></div>
+  <div class="row" style="gap:10px;margin-top:14px"><div class="card row grow" style="gap:9px;height:46px;padding:0 13px;border-radius:15px">${ic("search", 18, "#98A3B3")}<span class="muted" style="font-size:13.5px">Search fleets</span></div><div class="card" style="width:46px;height:46px;border-radius:15px;display:grid;place-items:center">${ic("filter", 19, "#0E1A2B", 2.2)}</div></div>
+  <div class="row" style="gap:8px;margin-top:12px"><span class="fchip on">All 48</span><span class="fchip">🔴 High 6</span><span class="fchip">🟠 Medium 14</span><span class="fchip">🟢 Low 28</span></div>
+  <div class="row" style="justify-content:space-between;margin:16px 0 2px"><span class="muted" style="font-size:12px;font-weight:700">Sorted by risk</span><span style="font-size:12px;font-weight:700;color:#2563EB">Risk ▾</span></div>
+  ${FLEETS.map(f => `<div class="card" style="padding:14px;margin-top:10px">
+    <div class="row" style="gap:12px">
+      <div style="width:44px;height:44px;border-radius:14px;background:${f[6]}1A;color:${f[6]};display:grid;place-items:center;font-weight:800;font-size:14px">${f[1]}</div>
+      <div class="grow"><div style="font-size:14.5px;font-weight:800" class="ell">${f[0]}</div><div class="muted" style="font-size:11.5px;font-weight:600">${f[5]} vehicles · ${Math.round(f[5] * 1.4)} drivers</div></div>
+      <div style="text-align:right"><div style="font-size:20px;font-weight:800;letter-spacing:-.5px">${f[2]}</div><div style="font-size:10px;font-weight:800;color:${f[6]}">${f[3]} RISK</div></div>
+    </div>
+    <div class="row" style="gap:10px;margin-top:11px"><div class="grow" style="height:6px;border-radius:6px;background:#EEF1F6"><div style="height:6px;border-radius:6px;width:${f[2]}%;background:${f[6]}"></div></div><span class="muted" style="font-size:11px;font-weight:700">${f[4]} ev/mi</span></div>
+  </div>`).join("")}
+</div>
+<div class="nav">${[["home", "Home"], ["truck", "Fleets", 1], ["alert", "FNOL"], ["route", "Trips"], ["grid", "More"]].map(([i, l, on]) => `<i class="${on ? "on" : ""}">${ic(i, 22)}${l}</i>`).join("")}</div>`;
+
+const B3 = () => `
+<div style="position:absolute;left:0;right:0;top:-34px;height:300px;background:linear-gradient(135deg,#3B82F6,#1E3A8A);border-radius:0 0 34px 34px"></div>
+<div style="position:relative;padding:4px 18px 0;color:#fff">
+  <div class="row" style="justify-content:space-between"><div style="width:40px;height:40px;border-radius:13px;background:rgba(255,255,255,.16);display:grid;place-items:center">${ic("back", 20, "#fff")}</div><div style="width:40px;height:40px;border-radius:13px;background:rgba(255,255,255,.16);display:grid;place-items:center">${ic("dots", 20, "#fff", 3)}</div></div>
+  <div class="row" style="gap:14px;margin-top:14px">
+    ${ring(92, 9, .932, "#fff", "#BFDBFE", "rgba(255,255,255,.2)", `<div style="font-size:24px;font-weight:800">93.2</div><div style="font-size:9.5px;opacity:.8;font-weight:700">SCORE</div>`)}
+    <div class="grow"><div style="font-size:20px;font-weight:800;letter-spacing:-.3px">BlueRiver Freight</div><div style="font-size:12px;opacity:.8">Fort Worth, TX · since 2021</div><span style="display:inline-block;margin-top:8px;background:#10B981;font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px">LOW RISK</span></div>
+  </div>
+  <div class="row" style="gap:8px;margin-top:16px">${[["214", "Vehicles"], ["301", "Drivers"], ["0.04", "Ev / mile"]].map(([v, l]) => `<div style="flex:1;background:rgba(255,255,255,.14);border-radius:14px;padding:9px 10px"><div style="font-size:17px;font-weight:800">${v}</div><div style="font-size:10.5px;opacity:.8;font-weight:600">${l}</div></div>`).join("")}</div>
+</div>
+<div style="position:relative;padding:0 18px">
+  <div class="card row" style="margin-top:18px;padding:5px;border-radius:16px">${["Overview", "Vehicles", "Drivers", "Trips"].map((t, i) => `<span style="flex:1;text-align:center;font-size:12.5px;font-weight:700;padding:9px 0;border-radius:12px;${i ? "color:#7A8699" : "background:#0E1A2B;color:#fff"}">${t}</span>`).join("")}</div>
+  <div class="card" style="padding:14px;margin-top:12px">
+    <div class="row" style="justify-content:space-between"><span style="font-size:14px;font-weight:800">Safety trend</span><span class="muted" style="font-size:11.5px;font-weight:700">30 days</span></div>
+    <div style="margin-top:8px">${spark(290, 86, [90, 91, 90.5, 92, 91.2, 92.8, 93.5, 92.9, 94, 93.4, 93.8, 93.2], "#2563EB", .25, 2.6, true)}</div>
+  </div>
+  <div class="card" style="padding:14px;margin-top:12px">
+    <div style="font-size:14px;font-weight:800;margin-bottom:6px">Events breakdown</div>
+    ${[["Speeding", 62, "#3B82F6"], ["Harsh braking", 21, "#F59E0B"], ["Cornering", 11, "#8B5CF6"], ["Impact", 6, "#EF4444"]].map(([l, v, c]) => `<div class="row" style="gap:10px;margin-top:8px"><span style="font-size:12px;font-weight:600;width:96px">${l}</span><div class="grow" style="height:8px;border-radius:8px;background:#EEF1F6"><div style="height:8px;border-radius:8px;width:${v}%;background:${c}"></div></div><span style="font-size:12px;font-weight:800;width:30px;text-align:right">${v}%</span></div>`).join("")}
+  </div>
+</div>`;
+
+/* =========================================================
+   C · LIVE OPS MAP — map-first, Uber/Swiggy tracking style
+   ========================================================= */
+const C1 = () => `
+${mapArt(360, 754, "light", `${truckPin(120, 210, "#16A34A", 40)}${truckPin(230, 160, "#16A34A", 100)}${truckPin(290, 300, "#F59E0B", 0)}${truckPin(70, 330, "#16A34A", -30)}${truckPin(190, 270, "#111", 60)}${truckPin(310, 200, "#9CA3AF", 0)}
+  <g transform="translate(250 345)"><circle r="20" fill="#111" opacity=".9"/><text y="5" text-anchor="middle" font-size="13" font-weight="800" fill="#fff" font-family="Inter">12</text></g>`)}
+<div class="fl row" style="left:14px;right:14px;top:6px;height:50px;border-radius:25px;padding:0 6px 0 16px;gap:10px">${ic("search", 19, "#111", 2.2)}<span class="grow" style="font-size:14px;font-weight:600;color:#555">Where is TX-4821?</span>${avatar("RJ", 38, "#111")}</div>
+<div class="row" style="position:absolute;left:14px;top:66px;gap:7px;z-index:12">${[["All 48", 1], ["Moving 31"], ["Idle 9"], ["Alerts 3"]].map(([t, on]) => `<span style="font-size:12px;font-weight:700;padding:7px 12px;border-radius:999px;box-shadow:0 2px 10px rgba(0,0,0,.12);${on ? "background:#111;color:#fff" : "background:#fff;color:#333"}">${t}</span>`).join("")}</div>
+<div class="fl" style="right:14px;top:350px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center">${ic("target", 20, "#111")}</div>
+<div class="sheet" style="height:372px;padding:0 16px">
+  <div class="handle"></div>
+  <div class="row"><div class="grow"><div style="font-size:19px;font-weight:800;letter-spacing:-.3px">Live fleet</div><div class="muted" style="font-size:12px">48 vehicles · updated 2 s ago</div></div><span style="display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:#16A34A"><span style="width:8px;height:8px;border-radius:50%;background:#16A34A"></span>LIVE</span></div>
+  <div class="seg" style="margin-top:12px"><span class="on">Moving 31</span><span>Idle 9</span><span>Offline 8</span></div>
+  ${[["TX-4821", "Marcus Reed", "I-35 N · Round Rock", "58", "#16A34A"], ["TX-1170", "Ana Lopez", "US-290 W · Johnson City", "64", "#16A34A"], ["TX-3302", "Dev Patel", "Loop 1604 · San Antonio", "41", "#16A34A"], ["TX-0954", "Chris Hall", "I-10 E · Seguin", "0", "#F59E0B"]].map(([p, d, l, s, c]) => `<div class="row" style="gap:12px;padding:11px 0;border-bottom:1px solid #F1F3F5"><div style="width:42px;height:42px;border-radius:13px;background:#F3F4F6;display:grid;place-items:center;position:relative">${ic("truck", 21, "#111")}<span style="position:absolute;right:-2px;bottom:-2px;width:12px;height:12px;border-radius:50%;background:${c};border:2.5px solid #fff"></span></div><div class="grow"><div style="font-size:14px;font-weight:800">${p} <span class="muted" style="font-weight:500;font-size:12px">· ${d}</span></div><div class="muted ell" style="font-size:12px">${l}</div></div><div style="text-align:right"><div style="font-size:17px;font-weight:800">${s}</div><div class="muted" style="font-size:10px;font-weight:700">MPH</div></div></div>`).join("")}
+</div>`;
+
+const C2 = () => `
+${mapArt(360, 754, "light", `
+  <path d="M60 640 C 90 560, 140 520, 170 450 S 210 330, 250 280 S 300 160, 300 100" stroke="#111" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <path d="M60 640 C 90 560, 140 520, 170 450 S 210 330, 250 280" stroke="#16A34A" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <circle cx="60" cy="640" r="9" fill="#16A34A" stroke="#fff" stroke-width="3"/>
+  <g transform="translate(300 100)"><path d="M0 -26 C 9 -26, 14 -19, 14 -12 C 14 -2, 0 8, 0 8 C 0 8, -14 -2, -14 -12 C -14 -19, -9 -26, 0 -26Z" fill="#111"/><circle cy="-13" r="5" fill="#fff"/></g>
+  ${truckPin(250, 280, "#16A34A", 30)}`)}
+<div class="fl" style="left:14px;top:6px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center">${ic("back", 20, "#111", 2.2)}</div>
+<div class="fl" style="left:68px;right:14px;top:6px;border-radius:16px;padding:9px 14px"><div style="font-size:11px;font-weight:700" class="muted">TRIP · TR-88213</div><div style="font-size:13.5px;font-weight:700" class="ell">Dallas DC → Houston Port</div></div>
+<div class="fl" style="left:150px;top:232px;border-radius:12px;padding:6px 10px;background:#111;color:#fff;font-size:12px;font-weight:800">58 mph</div>
+<div class="sheet" style="height:300px;padding:0 18px">
+  <div class="handle"></div>
+  <div class="row" style="justify-content:space-between"><div><div style="font-size:22px;font-weight:800;letter-spacing:-.5px">1 h 08 min</div><div class="muted" style="font-size:12.5px">to Houston Port · 61 mi left</div></div><span style="background:#DCFCE7;color:#15803D;font-size:11.5px;font-weight:800;padding:6px 10px;border-radius:10px">On time</span></div>
+  <div style="height:8px;border-radius:8px;background:#F1F3F5;margin-top:14px;position:relative"><div style="height:8px;border-radius:8px;width:76%;background:#16A34A"></div><div style="position:absolute;left:76%;top:-5px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:#fff;border:4px solid #16A34A"></div></div>
+  <div class="row muted" style="justify-content:space-between;font-size:11px;font-weight:700;margin-top:6px"><span>06:12 Dallas</span><span>76% · 189 of 250 mi</span></div>
+  <div class="row" style="gap:12px;margin-top:16px;background:#F7F8FA;border-radius:18px;padding:12px">${avatar("MR", 46, "#111")}<div class="grow"><div style="font-size:15px;font-weight:800">Marcus Reed</div><div class="row muted" style="gap:4px;font-size:12px">${ic("star", 13, "#F59E0B", 1.5, "#F59E0B")} 96 driver score · TX-4821</div></div><div style="width:44px;height:44px;border-radius:50%;background:#fff;border:1px solid #E5E7EB;display:grid;place-items:center">${ic("msg", 19, "#111")}</div><div style="width:44px;height:44px;border-radius:50%;background:#16A34A;display:grid;place-items:center">${ic("phone", 19, "#fff", 2.2)}</div></div>
+  <div class="row" style="gap:8px;margin-top:12px">${[["0", "Events"], ["62", "Avg mph"], ["3h 48m", "Driving"]].map(([v, l]) => `<div style="flex:1;text-align:center;border:1px solid #EEF0F3;border-radius:14px;padding:8px 0"><div style="font-size:16px;font-weight:800">${v}</div><div class="muted" style="font-size:10.5px;font-weight:700">${l}</div></div>`).join("")}</div>
+</div>`;
+
+const C3 = () => `
+<div style="height:190px;position:relative;overflow:hidden">${mapArt(360, 190, "light", `<path d="M30 160 C 100 120, 150 140, 200 90 S 300 40, 330 30" stroke="#111" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="30" cy="160" r="7" fill="#16A34A" stroke="#fff" stroke-width="3"/><circle cx="330" cy="30" r="7" fill="#111" stroke="#fff" stroke-width="3"/><circle cx="148" cy="128" r="6" fill="#F59E0B" stroke="#fff" stroke-width="2.5"/><circle cx="246" cy="62" r="6" fill="#EF4444" stroke="#fff" stroke-width="2.5"/>`)}
+  <div class="fl" style="left:14px;top:6px;width:42px;height:42px;border-radius:50%;display:grid;place-items:center">${ic("back", 20, "#111", 2.2)}</div></div>
+<div style="background:#fff;border-radius:24px 24px 0 0;margin-top:-22px;position:relative;padding:18px 18px 0;height:600px">
+  <div class="row"><div class="grow"><div style="font-size:20px;font-weight:800;letter-spacing:-.3px">Trip TR-88213</div><div class="muted" style="font-size:12.5px">Today · Marcus Reed · TX-4821</div></div><div style="width:58px;height:58px;border-radius:50%;border:4px solid #16A34A;display:grid;place-items:center;font-weight:800;font-size:17px">94</div></div>
+  <div class="row" style="gap:8px;margin-top:14px">${[["250 mi", "Distance"], ["3h 50m", "Duration"], ["2", "Events"], ["71", "Top mph"]].map(([v, l]) => `<div style="flex:1;background:#F7F8FA;border-radius:14px;padding:9px 4px;text-align:center"><div style="font-size:14.5px;font-weight:800">${v}</div><div class="muted" style="font-size:10px;font-weight:700">${l}</div></div>`).join("")}</div>
+  <div style="font-size:15px;font-weight:800;margin:18px 0 6px">Timeline</div>
+  ${[["06:12", "Trip started", "Dallas DC · 2400 Logistics Pkwy", "#16A34A", "nav"], ["07:03", "Speeding · 71 mph", "I-45 S near Ennis · limit 65", "#F59E0B", "gauge"], ["08:40", "Fuel stop · 18 min", "Buc-ee's, Madisonville", "#3B82F6", "fuel"], ["09:15", "Harsh braking · 0.52 g", "I-45 S near Huntsville", "#EF4444", "brake"], ["10:02", "Arrived", "Houston Port · Gate 4", "#111", "pin"]].map(([t, h, s, c, i], k, a) => `<div class="row" style="gap:12px;align-items:flex-start"><div style="display:flex;flex-direction:column;align-items:center;width:34px"><div style="width:34px;height:34px;border-radius:50%;background:${c}1A;display:grid;place-items:center">${ic(i, 17, c, 2.1)}</div>${k < a.length - 1 ? `<div style="width:2px;height:30px;background:#E5E7EB;margin:3px 0"></div>` : ""}</div><div class="grow" style="padding-top:2px"><div class="row" style="justify-content:space-between"><span style="font-size:13.5px;font-weight:800">${h}</span><span class="muted" style="font-size:11.5px;font-weight:700">${t}</span></div><div class="muted" style="font-size:12px">${s}</div></div></div>`).join("")}
+</div>`;
+
+/* =========================================================
+   D · MATERIAL YOU BENTO — native Android (Material 3)
+   ========================================================= */
+const D1 = () => `
+<div style="padding:8px 16px 0">
+  <div class="row"><div class="grow"><div class="muted" style="font-size:14px">Wed, 10 Dec</div><div style="font-size:30px;font-weight:400;letter-spacing:-.3px">Dashboard</div></div>${avatar("RJ", 40, "#DDE1FF", "#001257", 15)}</div>
+  <div class="row" style="gap:8px;margin-top:12px"><span class="chip on">${ic("check", 15, "#001257", 2.4)}Last 30 days</span><span class="chip">${ic("calendar", 15, "#45464F")}Custom</span><span class="chip">All fleets ${ic("down", 14, "#45464F")}</span></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:118px;gap:10px;margin-top:14px">
+    <div style="grid-row:span 2;background:#DDE1FF;border-radius:28px;padding:16px;display:flex;flex-direction:column">
+      <div class="row" style="gap:6px;color:#001257">${ic("shield", 18, "#001257")}<span style="font-size:13px;font-weight:500">Safety score</span></div>
+      <div style="margin:auto;align-self:center">${ring(118, 14, .924, "#4859C8", "#4859C8", "#BCC3FF", `<div style="font-size:34px;font-weight:400;color:#001257">92.4</div><div style="font-size:11px;color:#3F4479">▲ 1.8</div>`)}</div>
+      <div style="font-size:12px;color:#3F4479;text-align:center">Excellent · top 14%</div>
+    </div>
+    <div style="background:#FFDAD6;border-radius:28px;padding:14px;color:#410002;position:relative">
+      <div class="row" style="gap:6px">${ic("alert", 18, "#410002")}<span style="font-size:13px;font-weight:500">FNOL</span></div>
+      <div style="font-size:36px;font-weight:400;margin-top:6px;line-height:1">3</div><div style="font-size:12px">pending review</div>
+      <div style="position:absolute;right:12px;bottom:12px;width:34px;height:34px;border-radius:12px;background:#BA1A1A;display:grid;place-items:center">${ic("chev", 18, "#fff", 2.4)}</div>
+    </div>
+    <div style="background:#FFD8E4;border-radius:28px;padding:14px;color:#31111D">
+      <div class="row" style="gap:6px">${ic("truck", 18, "#31111D")}<span style="font-size:13px;font-weight:500">Vehicles</span></div>
+      <div style="font-size:30px;font-weight:400;margin-top:6px;line-height:1.1">1,284</div><div style="font-size:12px">1,102 active</div>
+    </div>
+    <div style="grid-column:span 2;background:#F0EDF7;border-radius:28px;padding:14px 16px">
+      <div class="row"><div class="grow"><div style="font-size:13px;font-weight:500" class="muted">Trips this week</div><div style="font-size:26px;font-weight:400">2,520 <span style="font-size:13px;color:#006C4C">+12%</span></div></div>${bars(150, 62, [42, 55, 48, 70, 66, 80, 58], "#BCC3FF", 7, 7, 5, "#4859C8")}</div>
+    </div>
+    <div style="background:#C4EED0;border-radius:28px;padding:14px;color:#002111">
+      <div class="row" style="gap:6px">${ic("wifi", 18, "#002111")}<span style="font-size:13px;font-weight:500">Devices</span></div>
+      <div style="font-size:30px;font-weight:400;margin-top:6px;line-height:1.1">97%</div><div style="font-size:12px">1,251 of 1,284 linked</div>
+    </div>
+    <div style="background:#FFDDB3;border-radius:28px;padding:14px;color:#291800">
+      <div class="row" style="gap:6px">${ic("users", 18, "#291800")}<span style="font-size:13px;font-weight:500">Drivers</span></div>
+      <div style="font-size:30px;font-weight:400;margin-top:6px;line-height:1.1">1,936</div><div style="font-size:12px">+42 this month</div>
+    </div>
+  </div>
+</div>
+<div style="position:absolute;right:16px;bottom:100px;z-index:21;height:56px;border-radius:16px;background:#DDE1FF;display:flex;align-items:center;gap:10px;padding:0 18px;box-shadow:0 4px 12px rgba(0,0,0,.2);color:#001257;font-weight:500;font-size:14px">${ic("spark", 22, "#001257")}Ask Drona</div>
+<div class="nav">${[["home", "Home", 1], ["truck", "Fleets"], ["alert", "FNOL"], ["route", "Trips"], ["grid", "More"]].map(([i, l, on]) => `<i class="${on ? "on" : ""}"><span class="ic">${ic(i, 22, on ? "#001257" : "#45464F")}</span>${l}</i>`).join("")}</div>`;
+
+const D2 = () => `
+<div style="padding:8px 16px 0">
+  <div class="row" style="gap:12px">${ic("menu", 24, "#1B1B21")}<span class="grow" style="font-size:22px">Events</span>${ic("filter", 22, "#1B1B21")}</div>
+  <div class="row" style="gap:12px;margin-top:14px;height:56px;border-radius:28px;background:#EAE7F0;padding:0 18px">${ic("search", 22, "#45464F")}<span class="muted grow" style="font-size:15px">Search events</span>${ic("mic", 22, "#45464F")}</div>
+  <div class="row" style="gap:8px;margin-top:12px;overflow:hidden"><span class="chip on">${ic("check", 15, "#001257", 2.4)}All</span><span class="chip">Speeding</span><span class="chip">Braking</span><span class="chip">SOS</span><span class="chip">Impact</span></div>
+  ${[["Today", [["Severe impact", "TX-4821 · Marcus Reed · I-35 N", "14:32", "#BA1A1A", "#FFDAD6", "alert"], ["Speeding · 71 mph", "TX-1170 · Ana Lopez · US-290 W", "13:05", "#8B5000", "#FFDDB3", "gauge"], ["Harsh braking · 0.52 g", "TX-3302 · Dev Patel · Loop 1604", "11:48", "#7D5260", "#FFD8E4", "brake"]]], ["Yesterday", [["Driver SOS", "TX-0954 · Chris Hall · I-10 E", "21:17", "#BA1A1A", "#FFDAD6", "sos"], ["Harsh cornering", "TX-2210 · Sara Kim · SH-130", "17:40", "#4859C8", "#DDE1FF", "turn"], ["Speeding · 68 mph", "TX-4821 · Marcus Reed · I-35 N", "09:12", "#8B5000", "#FFDDB3", "gauge"]]]].map(([day, items]) => `
+    <div style="font-size:14px;font-weight:500;color:#4859C8;margin:18px 4px 6px">${day}</div>
+    <div style="background:#F5F2FA;border-radius:24px;overflow:hidden">${items.map(([h, s, t, c, bg, i], k) => `<div class="row" style="gap:14px;padding:13px 16px;${k ? "border-top:1px solid #E4E1EC" : ""}"><div style="width:42px;height:42px;border-radius:50%;background:${bg};display:grid;place-items:center">${ic(i, 20, c)}</div><div class="grow"><div style="font-size:15px;color:#1B1B21">${h}</div><div class="muted ell" style="font-size:13px">${s}</div></div><span class="muted" style="font-size:12px">${t}</span></div>`).join("")}</div>`).join("")}
+</div>
+<div class="nav">${[["home", "Dashboard"], ["map", "Live map"], ["alert", "Events", 1], ["route", "Trips"], ["grid", "More"]].map(([i, l, on]) => `<i class="${on ? "on" : ""}"><span class="ic">${ic(i, 22, on ? "#001257" : "#45464F")}</span>${l}</i>`).join("")}</div>`;
+
+const D3 = () => `
+<div style="padding:8px 16px 0">
+  <div class="row" style="justify-content:space-between">${ic("back", 24, "#1B1B21", 2.2)}${ic("dots", 24, "#1B1B21", 3)}</div>
+  <div style="display:flex;flex-direction:column;align-items:center;margin-top:8px">
+    ${avatar("MR", 96, "linear-gradient(135deg,#4859C8,#7D5260)", "#fff", 34)}
+    <div style="font-size:24px;margin-top:12px">Marcus Reed</div>
+    <div class="muted" style="font-size:14px">Driver · Redline Logistics · TX-4821</div>
+  </div>
+  <div style="background:#DDE1FF;border-radius:28px;padding:16px 18px;margin-top:16px;color:#001257">
+    <div class="row"><div class="grow"><div style="font-size:13px">Driver score</div><div style="font-size:40px;line-height:1.1">96<span style="font-size:16px">/100</span></div></div><div style="text-align:right;font-size:12.5px">▲ 3 pts<br>vs last month</div></div>
+    <div style="height:10px;border-radius:10px;background:#BCC3FF;margin-top:10px"><div style="height:10px;border-radius:10px;width:96%;background:#4859C8"></div></div>
+  </div>
+  <div class="row" style="gap:8px;margin-top:12px">${[["212", "Trips"], ["18.4k", "Miles"], ["9", "Events"], ["0.03", "Ev/mi"]].map(([v, l]) => `<div style="flex:1;background:#F0EDF7;border-radius:20px;padding:12px 4px;text-align:center"><div style="font-size:19px">${v}</div><div class="muted" style="font-size:12px">${l}</div></div>`).join("")}</div>
+  <div style="background:#F5F2FA;border-radius:28px;padding:16px;margin-top:12px">
+    <div style="font-size:16px;margin-bottom:8px">Behaviour</div>
+    ${[["Speeding", 4, "#8B5000"], ["Harsh braking", 3, "#7D5260"], ["Cornering", 2, "#4859C8"], ["Phone use", 0, "#006C4C"]].map(([l, v, c]) => `<div class="row" style="gap:10px;margin-top:9px"><span style="font-size:13.5px;width:104px">${l}</span><div class="grow" style="height:8px;border-radius:8px;background:#E4E1EC"><div style="height:8px;border-radius:8px;width:${v * 20 + 2}%;background:${c}"></div></div><span style="font-size:13.5px;width:18px;text-align:right">${v}</span></div>`).join("")}
+  </div>
+  <div style="font-size:16px;margin:16px 4px 8px">Badges</div>
+  <div class="row" style="gap:10px">${[["🛡️", "30-day safe streak", "#C4EED0"], ["🏆", "Top 5% fleet", "#FFDDB3"], ["⚡", "Smooth braker", "#DDE1FF"]].map(([e, t, bg]) => `<div style="flex:1;background:${bg};border-radius:20px;padding:12px 8px;text-align:center"><div style="font-size:24px">${e}</div><div style="font-size:11.5px;margin-top:4px;line-height:1.25">${t}</div></div>`).join("")}</div>
+</div>`;
+
+/* =========================================================
+   E · VIBRANT STORY — energetic, Swiggy/Myntra style
+   ========================================================= */
+const E1 = () => `
+<div class="grad" style="position:absolute;left:0;right:0;top:-34px;height:262px;border-radius:0 0 30px 30px"></div>
+<div style="position:relative;padding:4px 18px 0;color:#fff">
+  <div class="row" style="gap:10px">${ic("pin", 22, "#fff", 2.2)}<div class="grow"><div style="font-size:15px;font-weight:700">Apex Mutual ▾</div><div style="font-size:11.5px;opacity:.85">48 fleets · 1,284 vehicles</div></div><div style="width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center">${ic("bell", 20, "#fff")}</div>${avatar("RJ", 40, "#fff", "#FF2D74")}</div>
+  <div class="row" style="gap:10px;margin-top:14px;height:48px;border-radius:16px;background:#fff;padding:0 14px;box-shadow:0 8px 20px rgba(0,0,0,.12)">${ic("search", 19, "#FF2D74", 2.3)}<span class="muted grow" style="font-size:13.5px">Search fleets, trucks, drivers…</span>${ic("mic", 19, "#FF2D74", 2.2)}</div>
+  <div class="row" style="justify-content:space-between;margin-top:16px">
+    ${[["💥", "Impact", "3"], ["🚀", "Speeding", "469"], ["🛑", "Braking", "12"], ["🆘", "SOS", "1"], ["↪️", "Turns", "7"]].map(([e, l, n]) => `<div style="display:flex;flex-direction:column;align-items:center;gap:5px"><div style="width:56px;height:56px;border-radius:50%;padding:3px;background:conic-gradient(#FFE14D,#FF6A1A,#FF2D74,#FFE14D)"><div style="width:100%;height:100%;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:22px;border:2px solid #fff">${e}</div></div><span style="font-size:11px;font-weight:600;line-height:1.15;text-align:center">${l}<br><span style="font-size:10px;font-weight:700;opacity:.85">${n}</span></span></div>`).join("")}
+  </div>
+</div>
+<div style="position:relative;padding:0 18px">
+  <div style="margin-top:20px;border-radius:22px;padding:16px;background:linear-gradient(135deg,#2B1055,#7C3AED);color:#fff;position:relative;overflow:hidden;height:126px">
+    <div style="font-size:11px;font-weight:700;letter-spacing:1px;opacity:.75">TODAY'S PRIORITY</div>
+    <div style="font-size:19px;font-weight:800;line-height:1.25;margin-top:4px;max-width:190px">3 fleets need your attention</div>
+    <div style="display:inline-block;margin-top:10px;background:#FFE14D;color:#2B1055;font-size:12px;font-weight:800;padding:7px 12px;border-radius:10px">Review now →</div>
+    <svg width="130" height="90" style="position:absolute;right:-6px;bottom:8px"><rect x="10" y="22" width="72" height="44" rx="8" fill="#FF6A1A"/><rect x="82" y="36" width="34" height="30" rx="7" fill="#FF2D74"/><rect x="90" y="42" width="18" height="12" rx="3" fill="#2B1055"/><circle cx="30" cy="70" r="10" fill="#1E1530"/><circle cx="30" cy="70" r="4" fill="#fff"/><circle cx="98" cy="70" r="10" fill="#1E1530"/><circle cx="98" cy="70" r="4" fill="#fff"/><text x="46" y="50" text-anchor="middle" font-size="12" font-weight="800" fill="#fff" font-family="Poppins">DRONA</text></svg>
+    <div class="row" style="position:absolute;right:16px;top:14px;gap:4px"><i style="width:16px;height:5px;border-radius:3px;background:#fff"></i><i style="width:5px;height:5px;border-radius:3px;background:rgba(255,255,255,.4)"></i><i style="width:5px;height:5px;border-radius:3px;background:rgba(255,255,255,.4)"></i></div>
+  </div>
+  <div class="row" style="gap:10px;margin-top:14px">
+    ${[["92.4", "Safety score", "#FF6A1A", "▲ 1.8"], ["2,520", "Trips today", "#7C3AED", "312 live"], ["97%", "Devices on", "#10B981", "1,251"]].map(([v, l, c, s]) => `<div class="card" style="flex:1;padding:12px 10px;border-top:4px solid ${c}"><div style="font-size:19px;font-weight:800;color:${c}">${v}</div><div style="font-size:11px;font-weight:600">${l}</div><div class="muted" style="font-size:10.5px">${s}</div></div>`).join("")}
+  </div>
+  <div class="row" style="justify-content:space-between;margin-top:16px"><span style="font-size:16px;font-weight:800">Safest fleets 🏆</span><span style="color:#FF2D74;font-size:12px;font-weight:700">See all</span></div>
+  ${[["🥇", "Gulfline Carriers", "96.7"], ["🥈", "BlueRiver Freight", "93.2"]].map(([m, n, s]) => `<div class="card row" style="gap:12px;padding:11px 12px;margin-top:9px"><span style="font-size:24px">${m}</span><div class="grow"><div style="font-size:13.5px;font-weight:700">${n}</div><div class="muted" style="font-size:11px">0 severe events this month</div></div><span style="font-size:17px;font-weight:800;color:#10B981">${s}</span></div>`).join("")}
+</div>
+<div class="nav">${[["home", "Home", 1], ["truck", "Fleets"], ["alert", "Alerts"], ["trophy", "Ranks"], ["user", "Me"]].map(([i, l, on]) => `<i class="${on ? "on" : ""}">${ic(i, 22)}${l}</i>`).join("")}</div>`;
+
+const E2 = () => `
+<div class="grad" style="position:absolute;left:0;right:0;top:-34px;height:420px;border-radius:0 0 34px 34px"></div>
+<div style="position:relative;padding:4px 18px 0;color:#fff">
+  <div class="row" style="gap:10px"><div style="width:40px;height:40px;border-radius:13px;background:rgba(255,255,255,.2);display:grid;place-items:center">${ic("back", 20, "#fff")}</div><span class="grow" style="font-size:18px;font-weight:800">Driver leaderboard</span></div>
+  <div class="row" style="margin-top:14px;background:rgba(255,255,255,.18);border-radius:14px;padding:4px">${["This week", "This month", "All time"].map((t, i) => `<span style="flex:1;text-align:center;font-size:12.5px;font-weight:700;padding:8px 0;border-radius:11px;${i === 1 ? "background:#fff;color:#FF2D74" : ""}">${t}</span>`).join("")}</div>
+  <div class="row" style="justify-content:center;align-items:flex-end;gap:10px;margin-top:22px">
+    ${[["AL", "Ana Lopez", "97.8", 2, 96], ["MR", "Marcus Reed", "99.1", 1, 128], ["SK", "Sara Kim", "97.2", 3, 76]].map(([a, n, s, r, h]) => `<div style="display:flex;flex-direction:column;align-items:center;width:96px">
+      ${r === 1 ? `<div style="font-size:24px;margin-bottom:-4px">👑</div>` : ""}
+      <div style="border-radius:50%;padding:3px;background:${r === 1 ? "#FFE14D" : "rgba(255,255,255,.7)"}">${avatar(a, r === 1 ? 64 : 54, "#2B1055")}</div>
+      <div style="font-size:12px;font-weight:700;margin-top:6px;text-align:center">${n}</div><div style="font-size:12px;font-weight:800;color:#FFE14D">${s}</div>
+      <div style="width:100%;height:${h}px;margin-top:8px;border-radius:16px 16px 0 0;background:rgba(255,255,255,${r === 1 ? .32 : .2});display:grid;place-items:center;font-size:30px;font-weight:800">${r}</div></div>`).join("")}
+  </div>
+</div>
+<div style="position:relative;padding:0 18px;margin-top:-2px">
+  <div class="card" style="padding:4px 14px;margin-top:14px">
+  ${[[4, "DP", "Dev Patel", "Lonestar Haulers", "96.9", "up"], [5, "CH", "Chris Hall", "BlueRiver Freight", "96.4", "up"], [6, "JW", "Jordan White", "Gulfline Carriers", "95.8", "dn"], [7, "PN", "Priya Nair", "Pecos Valley", "95.1", "up"], [8, "TB", "Tom Baker", "Redline Logistics", "94.6", "dn"]].map(([r, a, n, f, s, d], k) => `<div class="row" style="gap:12px;padding:10px 0;${k ? "border-top:1px solid #F5EEF2" : ""}"><span style="width:18px;font-size:14px;font-weight:800;color:#A79DB2">${r}</span>${avatar(a, 38, ["#FF6A1A", "#7C3AED", "#10B981", "#FF2D74", "#0EA5E9"][k])}<div class="grow"><div style="font-size:13.5px;font-weight:700">${n}</div><div class="muted" style="font-size:11px">${f}</div></div><span style="font-size:15px;font-weight:800">${s}</span>${ic(d, 18, d === "up" ? "#10B981" : "#EF4444", 2.6)}</div>`).join("")}
+  </div>
+</div>`;
+
+const E3 = () => `
+<div class="grad" style="position:absolute;left:0;right:0;top:-34px;height:120px"></div>
+<div style="position:relative;padding:4px 18px 12px;color:#fff" class="row"><div style="width:40px;height:40px;border-radius:13px;background:rgba(255,255,255,.2);display:grid;place-items:center">${ic("back", 20, "#fff")}</div><div style="width:42px;height:42px;border-radius:50%;background:#fff;display:grid;place-items:center;margin-left:10px">${ic("spark", 22, "#FF2D74")}</div><div class="grow" style="margin-left:10px"><div style="font-size:16px;font-weight:800">Drona AI</div><div style="font-size:11.5px;opacity:.85">● Online · voice & text</div></div></div>
+<div style="position:relative;background:#FFF6F1;border-radius:26px 26px 0 0;padding:16px 16px 0;height:700px">
+  <div style="text-align:center;font-size:11px;font-weight:600" class="muted">Today 14:36</div>
+  <div style="margin:12px 0 0 auto;max-width:240px;background:linear-gradient(135deg,#FF6A1A,#FF2D74);color:#fff;padding:11px 14px;border-radius:18px 18px 4px 18px;font-size:13.5px">How many FNOL alerts are pending?</div>
+  <div class="row" style="gap:8px;align-items:flex-end;margin-top:12px"><div style="width:30px;height:30px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.08)">${ic("spark", 16, "#FF2D74")}</div>
+    <div class="card" style="max-width:262px;padding:12px 14px;border-radius:18px 18px 18px 4px;font-size:13.5px;line-height:1.45">You have <b>3 FNOL alerts</b> waiting. One is a <b style="color:#EF4444">severe impact</b> on TX-4821 (Redline Logistics), 4 min ago.
+      <div class="row" style="gap:10px;margin-top:10px;background:#FFF1EC;border-radius:14px;padding:9px"><div style="width:38px;height:38px;border-radius:11px;background:#EF4444;display:grid;place-items:center">${ic("alert", 18, "#fff", 2.2)}</div><div class="grow"><div style="font-size:12.5px;font-weight:800">Severe impact · 2.8 g</div><div class="muted" style="font-size:11px">I-35 N · Marcus Reed</div></div></div>
+      <div class="row" style="gap:8px;margin-top:10px"><span style="flex:1;text-align:center;background:#1E1530;color:#fff;font-size:12px;font-weight:700;padding:8px 0;border-radius:10px">Open FNOL</span><span style="flex:1;text-align:center;border:1.5px solid #FFD0DE;color:#FF2D74;font-size:12px;font-weight:700;padding:7px 0;border-radius:10px">Play video</span></div>
+    </div></div>
+  <div style="margin:14px 0 0 auto;max-width:200px;background:linear-gradient(135deg,#FF6A1A,#FF2D74);color:#fff;padding:10px 14px;border-radius:18px 18px 4px 18px;font-size:13.5px" class="row">${ic("mic", 15, "#fff", 2.2)}<span style="margin-left:6px">"Who is the safest driver?"</span></div>
+  <div class="row" style="gap:8px;align-items:flex-end;margin-top:12px"><div style="width:30px;height:30px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.08)">${ic("spark", 16, "#FF2D74")}</div><div class="card" style="padding:11px 14px;border-radius:18px 18px 18px 4px;font-size:13.5px">🏆 <b>Marcus Reed</b> — 99.1 this month.</div></div>
+  <div class="row" style="gap:7px;margin-top:16px;flex-wrap:wrap">${["Show SOS events", "Riskiest fleet", "Trips in progress"].map(t => `<span style="font-size:12px;font-weight:600;padding:7px 11px;border-radius:999px;background:#fff;border:1px solid #FFD0DE;color:#C2185B">${t}</span>`).join("")}</div>
+</div>
+<div style="position:absolute;left:0;right:0;bottom:0;padding:12px 16px 26px;background:#fff;border-radius:24px 24px 0 0;box-shadow:0 -6px 20px rgba(120,40,60,.08);z-index:20">
+  <div class="row" style="justify-content:center;gap:3px;height:26px;margin-bottom:8px">${[6, 12, 20, 14, 24, 10, 18, 26, 12, 8, 16, 22, 10, 6, 14, 20, 12, 8].map(h => `<i style="width:4px;height:${h}px;border-radius:4px;background:linear-gradient(#FF6A1A,#FF2D74)"></i>`).join("")}</div>
+  <div class="row" style="gap:10px"><div class="grow row" style="height:50px;border-radius:25px;background:#F7F1F4;padding:0 16px"><span class="muted" style="font-size:13.5px">Listening… ask anything</span></div><div style="width:58px;height:58px;border-radius:50%;display:grid;place-items:center;box-shadow:0 0 0 8px rgba(255,45,116,.14),0 8px 20px rgba(255,45,116,.4)" class="grad">${ic("mic", 26, "#fff", 2.2)}</div></div>
+</div>`;
+
+/* ---------- concepts ---------- */
+const CONCEPTS = [
+  { k: "a", n: "1", name: "Midnight Pro", tag: "Dark, premium command-centre. Glowing scores and alerts, glass bottom bar, live map in night mode.", color: "#22D3EE", sw: ["#070B16", "#111A2E", "#22D3EE", "#A3E635", "#F43F5E"], pills: ["Dark mode", "Manrope"], cls: "A", st: "#E8EEF8", gb: "#E8EEF8",
+    screens: [[A1, "Insurer home"], [A2, "FNOL / crash detail"], [A3, "Live map (fleet manager)"]],
+    feels: "Tesla app, Robinhood, CRED", good: "Instant “wow”; easy on the eyes in trucks at night; alerts stand out.", watch: "Dark-only looks heavy in bright sunlight — we would also ship a light theme.", compose: "Material 3 dark colour scheme + custom glass NavigationBar; Canvas for rings/sparklines." },
+  { k: "b", n: "2", name: "Clean Daylight", tag: "Light and airy fintech style. One bold blue hero card, round quick actions, clear cards with risk bars.", color: "#2563EB", sw: ["#F4F6FB", "#FFFFFF", "#2563EB", "#10B981", "#EF4444"], pills: ["Light mode", "Plus Jakarta Sans"], cls: "B", st: "#0E1A2B", gb: "#0E1A2B",
+    screens: [[B1, "Insurer home"], [B2, "Fleets list"], [B3, "Fleet detail", "#fff"]],
+    feels: "Google Pay, Revolut, PhonePe", good: "Very readable, trustworthy for insurers, simplest to learn.", watch: "Less dramatic than A or E; needs good photos/charts to feel rich.", compose: "Standard Material 3 light theme, Cards, LazyColumn, SegmentedButton — fastest to build." },
+  { k: "c", n: "3", name: "Live Ops Map", tag: "Map-first like Uber / Swiggy order tracking. The map is the home screen; everything else lives in a draggable bottom sheet.", color: "#16A34A", sw: ["#EEF1F4", "#FFFFFF", "#111111", "#16A34A", "#F59E0B"], pills: ["Map-first", "Inter"], cls: "C", st: "#111", gb: "#111",
+    screens: [[C1, "Fleet manager home = live map"], [C2, "Vehicle on a trip"], [C3, "Trip timeline"]],
+    feels: "Uber, Swiggy tracking, Rapido", good: "Perfect for fleet managers who live on the map; feels very “real-time”.", watch: "Insurers care more about scores than maps — pair with B or D for the insurer role.", compose: "Google Maps Compose (or Mapbox) + BottomSheetScaffold with drag states." },
+  { k: "d", n: "4", name: "Material You Bento", tag: "Pure native Android (Material 3 Expressive). Colourful tonal tiles in a bento grid, big type, pill navigation, “Ask Drona” FAB.", color: "#4859C8", sw: ["#FBF8FF", "#DDE1FF", "#FFDAD6", "#C4EED0", "#FFDDB3"], pills: ["Native Android", "Roboto", "Dynamic colour"], cls: "D", st: "#1B1B21", gb: "#1B1B21",
+    screens: [[D1, "Dashboard (bento)"], [D2, "Events list"], [D3, "Driver profile"]],
+    feels: "Google Files, Pixel apps, Google Home", good: "Feels 100% at home on Android; can adopt the phone's wallpaper colours; best accessibility.", watch: "Looks “Google-like” — brand identity comes mostly from colour choice.", compose: "Out-of-the-box Material 3 components; least custom code; dynamic colour on Android 12+." },
+  { k: "e", n: "5", name: "Vibrant Story", tag: "Energetic consumer-app style. Gradient header, alert “stories”, promo-style priority banner, leaderboard with podium, Drona AI voice chat.", color: "#FF2D74", sw: ["#FFF6F1", "#FF6A1A", "#FF2D74", "#7C3AED", "#FFE14D"], pills: ["Gamified", "Poppins"], cls: "E", st: "#fff", gb: "#1E1530",
+    screens: [[E1, "Insurer home"], [E2, "Driver leaderboard"], [E3, "Drona AI assistant"]],
+    feels: "Swiggy, Myntra, Zomato", good: "Most fun and memorable; leaderboards and badges motivate drivers.", watch: "Very playful — may feel less serious for insurance/claims users.", compose: "Custom gradients (Brush), HorizontalPager for banners, LazyRow stories, speech via Android SpeechRecognizer." },
+];
+
+const only = new URLSearchParams(location.search).get("only");
+if (only) { document.getElementById("head").style.display = "none"; document.getElementById("cmp").style.display = "none"; document.body.style.padding = "0"; document.body.style.background = "#fff"; }
+document.getElementById("root").innerHTML = CONCEPTS.filter(c => !only || c.k === only).map(c => `
+<section class="concept" ${only ? 'style="margin:0;border-radius:0;box-shadow:none"' : ""}>
+  <div class="chead"><div class="cnum" style="background:${c.color}">${c.n}</div>
+    <div><h2>${c.name}</h2><div class="tag">${c.tag}</div></div>
+    <div class="meta">${c.sw.map(s => `<span class="sw" style="background:${s}"></span>`).join("")}${c.pills.map(p => `<span class="pill">${p}</span>`).join("")}</div></div>
+  <div class="phones">${c.screens.map(([f, cap, st]) => phone(c.cls, st || c.st, f(), cap, c.gb)).join("")}</div>
+  <div class="notes"><div class="note"><b>Feels like</b>${c.feels}</div><div class="note"><b>Strong points</b>${c.good}</div><div class="note"><b>Watch out · Compose build</b>${c.watch} ${c.compose}</div></div>
+</section>`).join("");
+
+document.getElementById("cmp").innerHTML = `<h2>Side-by-side</h2><table>
+<tr><th>#</th><th>Concept</th><th>Wow factor</th><th>Easy to read outdoors</th><th>Native Android feel</th><th>Best for</th><th>Build effort (Compose)</th></tr>
+${[["1", "Midnight Pro", 5, 3, 4, "Both roles, night use, premium brand", "Medium"],
+   ["2", "Clean Daylight", 3, 5, 4, "Insurers, first-time users", "Low"],
+   ["3", "Live Ops Map", 4, 4, 4, "Fleet managers (map all day)", "Medium–High"],
+   ["4", "Material You Bento", 4, 5, 5, "Both roles, long-term maintainability", "Low"],
+   ["5", "Vibrant Story", 5, 4, 3, "Engagement, drivers, demos", "Medium"]].map(r => `<tr><td><b>${r[0]}</b></td><td><b>${r[1]}</b></td><td class="stars">${"★".repeat(r[2])}${"☆".repeat(5 - r[2])}</td><td class="stars">${"★".repeat(r[3])}${"☆".repeat(5 - r[3])}</td><td class="stars">${"★".repeat(r[4])}${"☆".repeat(5 - r[4])}</td><td>${r[5]}</td><td>${r[6]}</td></tr>`).join("")}
+</table>
+<p style="margin-top:14px;font-size:13.5px;color:#33475B;line-height:1.55"><b>Recommendation:</b> <b>4 · Material You Bento</b> as the base (it is what Kotlin + Jetpack Compose does best, so it is fastest to build and feels native), with <b>1 · Midnight Pro</b> as its dark theme, and <b>3 · Live Ops Map</b>'s map + bottom sheet for the fleet-manager Live Map screen. Concepts can be mixed — tell us which screens you like from each.</p>`;
+</script>
+</body>
+</html>
