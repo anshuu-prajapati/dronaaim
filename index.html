@@ -162,6 +162,14 @@
 
   /* Charts */
   .avg{display:flex;gap:10px;margin-top:10px}
+  .avg2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+  .a2{background:var(--bg);border-radius:14px;padding:10px 12px;min-width:0}
+  .a2 .v{font-size:20px;font-weight:700;color:var(--navy);letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.2}
+  .a2 .l{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:12px;font-weight:600;color:var(--ink);min-width:0}
+  .a2 .l i{width:8px;height:8px;border-radius:50%;flex:none}
+  .a2 .l span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .a2 .s{font-size:11px;color:var(--muted);margin-top:1px}
+  .avg-note{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--amber);margin-top:8px;font-weight:600}
   .avg div{flex:1;background:var(--bg);border-radius:10px;padding:10px}
   .avg .l{font-size:11px;color:var(--muted);line-height:1.3}
   .avg .v{font-size:20px;font-weight:700;color:var(--navy);margin-top:4px}
@@ -179,6 +187,11 @@
   .fill{height:100%;border-radius:999px}
   .gauge-wrap{display:flex;flex-direction:column;align-items:center;margin:4px 0 8px}
   .gauge-val{font-size:22px;font-weight:700;color:var(--navy);margin-top:-34px}
+  .gauge-scale{display:flex;justify-content:space-between;width:200px;font-size:10px;color:var(--muted);margin-top:-14px;padding:0 6px}
+  .gauge-sub{font-size:12px;color:var(--muted);margin-top:8px}
+  .gauge-sub b{color:var(--navy)}
+  .bar-row .top b em{font-style:normal;font-weight:500;color:var(--muted);font-size:11.5px}
+  .bar-meta{font-size:11px;color:var(--muted);margin-top:4px}
   .gauge-lbl{font-size:10.5px;letter-spacing:.6px;color:var(--muted);text-transform:uppercase;font-weight:600}
 
   /* Segments & tabs */
@@ -409,6 +422,9 @@
   .empty-state .big{border-radius:24px}
   .date-pill{border-radius:16px;padding:12px 14px}
   .range-tag{border-radius:999px;padding:4px 10px}
+  .rt-btn{display:inline-flex;align-items:center;gap:5px;color:var(--navy);background:var(--sky);font-weight:600;cursor:pointer;flex:none}
+  .rt-btn b{color:var(--blue);font-weight:700}
+  .rt-btn:active{background:#d8e7f5}
   .avg div{border-radius:14px}
   .chip.org span:not(.role){min-width:0;flex:0 1 auto}
   .chip .role{flex:none}
@@ -442,6 +458,61 @@
   .btn-row{display:flex;gap:8px;margin-bottom:12px}
   .btn-row .btn{height:44px;font-size:13.5px;margin:0}
   .field input[readonly]{background:var(--bg);color:var(--muted)}
+
+  /* ---- compact dashboard: slim alert banner + "at a glance" card ---- */
+  .alert.slim{display:flex;align-items:center;gap:10px;padding:10px 0;border:0;border-radius:18px;background:#fff;box-shadow:var(--shadow);overflow:hidden;cursor:pointer}
+  .alert.slim::before{content:"";align-self:stretch;width:4px;border-radius:0 4px 4px 0;background:var(--orange);flex:none}
+  .alert.slim.sev::before{background:var(--red)}
+  .alert.slim .alert-ic{width:30px;height:30px}
+  .alert.slim .al-t{flex:1;min-width:0}
+  .alert.slim .al-t b{display:flex;align-items:center;gap:6px;font-size:13.5px;color:var(--navy);white-space:nowrap}
+  .alert.slim .al-t b .pill{font-size:9.5px;padding:2px 6px;line-height:1.3}
+  .alert.slim .al-t > span{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+  .alert.slim .al-go{flex:none;height:30px;padding:0 12px;border-radius:999px;background:var(--orange-soft);color:var(--orange);font-size:12px;font-weight:700}
+  .alert.slim .al-n{flex:none;font-size:10.5px;color:var(--muted);font-weight:600}
+  .cdots.slim{margin:2px 0 10px}
+  .duo{display:flex;gap:10px;margin-bottom:14px;align-items:stretch}
+  .duo-car{flex:1 1 100%;min-width:0;margin:0;padding:0;gap:10px}
+  .duo-car .alert.slim{width:100%;height:100%}
+  .alert.slim.tall{align-items:stretch;padding:12px 0;min-height:0}
+  .alert.slim.tall .al-t{display:flex;flex-direction:column;gap:4px}
+  .alert.slim.tall .al-t b{font-size:13px}
+  .alert.slim .al-ic{width:24px;height:24px;border-radius:50%;background:var(--orange);color:#fff;display:grid;place-items:center;flex:none;margin-right:2px}
+  .alert.slim .al-ic svg{display:block;margin-top:-1px}
+  .alert.slim .al-n{font-size:11px;color:var(--muted);font-weight:600}
+  .alert.slim::after{content:"";align-self:stretch;width:4px;border-radius:4px 0 0 4px;background:var(--orange);flex:none}
+  .alert.slim.sev::after{background:var(--red)}
+  .alert.slim.sev .al-ic{background:var(--red)}
+  .alert.slim .al-n{margin-left:auto}
+  .alert.slim.tall .al-fleet{font-size:12.5px;font-weight:600;color:var(--ink);white-space:normal;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .alert.slim.tall .al-meta{display:flex;align-items:center;font-size:11.5px;margin-top:auto}
+  .al-link{margin-left:auto;color:var(--orange);font-weight:700;font-size:12px;flex:none}
+  .duo-score{flex:1;min-width:0;background:#fff;border-radius:18px;box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px 6px}
+  .duo-score .ring{width:50px;height:50px;margin-bottom:6px}
+  .duo-score b{font-size:12px;color:var(--navy);line-height:1.2}
+  .duo-score span{font-size:11px;color:var(--muted)}
+  .cdots.slim i{width:5px;height:5px}
+  .glance{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:14px 14px 12px;margin-bottom:14px}
+  .gl-stats{display:grid;grid-template-columns:repeat(4,1fr);margin:0 -4px}
+  .gl-stat{text-align:left;padding:4px 4px 6px 10px;border-radius:12px;position:relative}
+  .gl-stat + .gl-stat::before{content:"";position:absolute;left:0;top:8px;bottom:10px;width:1px;background:var(--line)}
+  .gl-stat:active{background:var(--bg)}
+  .gl-stat b{display:block;font-size:21px;font-weight:700;color:var(--navy);letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.15}
+  .gl-stat span{display:flex;align-items:center;gap:4px;font-size:11.5px;color:var(--muted);margin-top:2px}
+  .gl-stat span svg{color:var(--blue);flex:none}
+  .gl-meters{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px;padding-top:12px;border-top:1px solid var(--line)}
+  .gl-m .top{display:flex;justify-content:space-between;align-items:baseline;font-size:11.5px;color:var(--muted)}
+  .gl-m .top b{font-size:12.5px;color:var(--ink)}
+  .gl-m .bar{height:6px;border-radius:3px;background:#eef2f6;margin-top:6px;overflow:hidden;display:flex}
+  .gl-m .bar i{display:block;height:100%}
+  .gl-m small{display:block;font-size:11px;color:var(--muted);margin-top:5px}
+  .gl-m small em{font-style:normal;color:var(--red)}
+  .gl-score{display:flex;align-items:center;gap:12px;margin-top:12px;padding:10px 12px;border-radius:14px;background:var(--green-soft)}
+  .gl-score .ring{width:40px;height:40px}
+  .gl-score .t{flex:1;min-width:0}
+  .gl-score .t b{display:block;font-size:13px;color:var(--navy)}
+  .gl-score .t span{display:block;font-size:11.5px;color:#3f6b52}
+  .gl-score .pill{flex:none}
 
   /* ---- data views: table / compact / cards, filters ---- */
   .search input{min-width:0}
@@ -522,6 +593,33 @@
   .vlbl span{font-weight:500;margin-left:4px}
   .vchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;max-height:190px;overflow-y:auto}
   .sheet .vchips .fchip{background:#fff;display:inline-flex;align-items:center;gap:4px}
+  .sheet .vseg{background:var(--bg);margin-bottom:6px}
+  .rp-pre{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .rp-pre .fchip{padding:9px 4px;font-size:11.5px;text-align:center;white-space:nowrap}
+  .sheet .rp-pre .fchip.on{background:var(--navy);color:#fff}
+  .rp-sum{display:flex;align-items:center;gap:8px;margin:14px 0 12px}
+  .rp-d{flex:1;min-width:0;text-align:left;padding:9px 12px;border-radius:16px;background:var(--bg);box-shadow:inset 0 0 0 1.5px transparent}
+  .rp-d.on{background:#fff;box-shadow:inset 0 0 0 1.5px var(--navy)}
+  .rp-d small{display:block;font-size:11px;color:var(--muted);font-weight:500}
+  .rp-d b{display:block;font-size:14.5px;color:var(--navy);letter-spacing:-.01em;margin-top:1px;white-space:nowrap}
+  .rp-arrow{color:var(--muted);flex:none}
+  .rp-cal{background:var(--bg);border-radius:20px;padding:10px 8px 8px}
+  .rp-h{display:flex;align-items:center;justify-content:space-between;padding:0 4px 6px}
+  .rp-h b{font-size:14px;color:var(--navy)}
+  .rp-nav{width:32px;height:32px;border-radius:50%;background:#fff;display:grid;place-items:center;color:var(--navy)}
+  .rp-nav:disabled{opacity:.35}
+  .rp-w,.rp-g{display:grid;grid-template-columns:repeat(7,1fr)}
+  .rp-w span{text-align:center;font-size:11px;color:var(--muted);padding:4px 0 6px;font-weight:600}
+  .rp-g button{height:38px;margin:2px 0;font-size:13.5px;font-weight:500;color:var(--ink);position:relative;font-variant-numeric:tabular-nums}
+  .rp-g button.in{background:#dbe8f5;color:var(--navy)}
+  .rp-g button.s,.rp-g button.e{background:var(--navy);color:#fff;font-weight:700}
+  .rp-g button.s{border-radius:19px 0 0 19px} .rp-g button.e{border-radius:0 19px 19px 0} .rp-g button.s.e{border-radius:19px}
+  .rp-g button:disabled{color:#c3ccd6}
+  .rp-g button.today::after{content:"";position:absolute;bottom:4px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--orange)}
+  .rp-hint{font-size:11.5px;color:var(--muted);text-align:center;margin:8px 0 0}
+  .rp-foot{display:flex;align-items:center;gap:12px;margin-top:12px}
+  .rp-foot span{flex:1;font-size:13px;color:var(--muted)} .rp-foot b{color:var(--navy)}
+  .rp-foot .btn{flex:none;width:auto;padding:0 32px}
   .sheet .vchips .fchip.on,.sheet .presets .fchip.on{background:var(--navy);color:#fff}
   .add-rule{width:100%;height:46px;border-radius:16px;border:1.5px dashed #c6d2de;color:var(--navy);font-weight:600;font-size:13.5px;display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:6px}
   .add-rule:disabled{opacity:.4}
@@ -1140,21 +1238,33 @@ function listUI(key, o){
   const s = ls(key), L = LISTS[key];
   s.f = s.f || {};
   const nf = fcount(s), view = L.cols ? viewOf(key) : "cards", table = view === "table";
-  const extra = Object.entries(s.f).filter(([k]) => k !== L.chipKey);
+  const extra = Object.entries(s.f);
   return `<div class="tools">
       <label class="search">${ic(I.search,16)}<input value="${esc(s.q)}" placeholder="${o.ph}" oninput="ls('${key}').q=this.value;ls('${key}').n=10;drawList('${key}')"></label>
-      ${L.sorts ? `<button class="tool-btn ghost" aria-label="Sort" onclick="openSort('${key}')">${ic(I.sort,16)}</button>` : ""}
-      ${L.cols ? `<button class="tool-btn ghost fbtn" aria-label="Filters" onclick="openFilters('${key}')">${ic(FUNNEL,16)}${nf?`<span class="fbadge">${nf}</span>`:""}</button>`
+      ${L.cols ? `<button class="tool-btn ghost fbtn" aria-label="Sort, filter and view" onclick="openListMenu('${key}')"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/></svg>${nf?`<span class="fbadge">${nf}</span>`:""}</button>` : ""}
+      ${L.sorts && !L.cols ? `<button class="tool-btn ghost" aria-label="Sort" onclick="openSort('${key}')">${ic(I.sort,16)}</button>` : ""}
+      ${L.cols ? ""
         : o.filter ? `<button class="tool-btn ghost" aria-label="Filter" onclick="${o.filter}">${ic(I.filter,16)}</button>` : ""}
     </div>
-    ${L.cols ? `<div class="vseg" role="tablist">${VIEWS.map(([v,l]) => `<button role="tab" class="${view===v?"on":""}" onclick="setView('${key}','${v}')">${ic(VICON[v],15)}${l}</button>`).join("")}</div>` : ""}
-    ${o.chips && !table ? `<div class="filters">${o.chips.map(([v,l]) => `<button class="fchip ${chipOn(key,v)?"on":""}" onclick="setChip('${key}','${v}')">${l}${L.cnt?` <span class="cn">${fmtN(L.cnt(v))}</span>`:""}</button>`).join("")}</div>` : ""}
+    ${o.chips && !L.cols ? `<div class="filters">${o.chips.map(([v,l]) => `<button class="fchip ${chipOn(key,v)?"on":""}" onclick="setChip('${key}','${v}')">${l}${L.cnt?` <span class="cn">${fmtN(L.cnt(v))}</span>`:""}</button>`).join("")}</div>` : ""}
     ${L.cols && !table && extra.length ? `<div class="filters fbar">${extra.map(([k,fl]) => { const c = colByK(key,k);
         return `<button class="fchip act" onclick="openColMenu('${key}',${L.cols.indexOf(c)})">${c.l}: ${esc(fsum(c,fl))}<span class="x" onclick="event.stopPropagation();removeFilter('${key}','${k}')">${ic(XI,13)}</span></button>`; }).join("")}</div>` : ""}
     <div class="list-meta"><span class="lm-l"><span id="cnt-${key}"></span><span id="sl-${key}" class="lm-s"></span></span><span class="lm-r"><span id="cl-${key}"></span>${o.noExport ? "" : `<button class="xbtn" onclick="openExport('${L.noun}','${key}')">${ic(I.dl,14)}Export</button>`}</span></div>
     <div class="list-area${o.area?" area":""}" id="la-${key}"><div id="list-${key}"></div></div>`;
 }
 function setView(key, v){ ls(key).view = v; rerender(); }
+// One ⋮ menu beside the search box: choose the view, sort and filter
+function openListMenu(key){
+  const L = LISTS[key], s = ls(key), view = viewOf(key), nf = fcount(s);
+  const srt = s.sc != null ? `${L.cols[s.sc].l}, ${s.sd>0?"low to high":"high to low"}` : L.sorts ? L.sorts[s.sort][0] : "Default order";
+  sheet("Sort, filter & view", `
+    <div class="section-lbl">Choose your view</div>
+    <div class="vseg" role="tablist">${VIEWS.map(([v,l]) => `<button role="tab" class="${view===v?"on":""}" onclick="closeSheets();setView('${key}','${v}')">${ic(VICON[v],15)}${l}</button>`).join("")}</div>
+    ${L.sorts ? `<button class="list-item" onclick="openSort('${key}')"><span class="li-ic">${ic(I.sort,16)}</span><span class="grow">Sort<div class="sub2">${esc(srt)}</div></span>${ic(I.chev,16)}</button>` : ""}
+    <button class="list-item" onclick="openFilters('${key}')"><span class="li-ic">${ic(FUNNEL,16)}</span><span class="grow">Filter<div class="sub2">${nf ? `${nf} filter${nf>1?"s":""} on` : "No filters"}</div></span>${nf ? `<span class="pill info">${nf}</span>` : ""}${ic(I.chev,16)}</button>
+    ${nf ? `<button class="list-item danger" onclick="closeSheets();clearFilters('${key}')"><span class="li-ic">${ic(XI,16)}</span><span class="grow">Clear all filters</span></button>` : ""}
+    ${view==="table" ? `<button class="list-item" onclick="openCols('${key}')"><span class="li-ic">${ic(I.grid,16)}</span><span class="grow">Columns<div class="sub2">${visCols(key).length} of ${L.cols.length} shown</div></span>${ic(I.chev,16)}</button>` : ""}`);
+}
 
 function listRows(key){
   const L = LISTS[key], s = ls(key);
@@ -1178,7 +1288,6 @@ function drawList(key){
   $("cnt-"+key).textContent = arr.length ? `${shown.length} of ${fmtN(total)}` : "0 results";
   const sl = $("sl-"+key), cl = $("cl-"+key), srt = s.sc != null && L.cols ? `${L.cols[s.sc].l}, ${s.sd>0?"low to high":"high to low"}` : L.sorts ? L.sorts[s.sort][0] : "";
   sl.textContent = srt ? " · " + srt : "";
-  if (cl) cl.innerHTML = view === "table" ? `<button class="xbtn ghost" onclick="openCols('${key}')">${ic(I.grid,14)}Columns ${visCols(key).length}/${L.cols.length}</button>` : "";
   const tbl = box.querySelector(".tbl"), sx = tbl ? tbl.scrollLeft : 0;
   let html;
   if (!arr.length) html = `<div class="empty">${L.empty || "Nothing matches your search or filters."}${fcount(s) ? `<br><button class="link" style="margin-top:8px" onclick="clearFilters('${key}')">Clear filters</button>` : ""}</div>`;
@@ -1645,16 +1754,61 @@ let RANGE = {from:"2026-11-09", to:"2026-12-09"};
 const usd = s => { const [y,m,d] = s.split("-"); return `${m}/${d}/${y}`; };
 const rangeTxt = () => `${usd(RANGE.from)} – ${usd(RANGE.to)}`;
 const rangeDays = () => Math.round((new Date(RANGE.to)-new Date(RANGE.from))/864e5) + 1; // inclusive, as on the web ("31 days Selected")
+// Date range picker: quick presets + a built-in month calendar (tap a start day, then an end day)
+const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const MAXD = "2026-12-09";
+const pd = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); };
+const nice = s => { const d = pd(s); return `${pad(d.getDate())} ${MON[d.getMonth()]} ${d.getFullYear()}`; };
+const spanDays = (f,t) => Math.round((pd(t) - pd(f)) / 864e5) + 1;
+let RD = null;
 function openRange(){
-  sheet("Date range", `<div class="presets">${[7,30,90].map(n=>`<button class="fchip ${rangeDays()===n?"on":""}" onclick="seg(this);const t=new Date(2026,11,9),f=new Date(t);f.setDate(t.getDate()-${n-1});$('rf').value=iso(f);$('rt').value='2026-12-09'">Last ${n} days</button>`).join("")}</div>
-    <div class="field"><label>From</label><input type="date" id="rf" value="${RANGE.from}"></div>
-    <div class="field"><label>To</label><input type="date" id="rt" value="${RANGE.to}" max="2026-12-09"></div>
-    <button class="btn" onclick="applyRange()">Apply</button>`);
+  const t = pd(RANGE.to);
+  RD = {from:RANGE.from, to:RANGE.to, y:t.getFullYear(), m:t.getMonth(), step:0};
+  sheet("Date range", `<div id="rp"></div>`);
+  drawRP();
 }
+function rpPreset(n){
+  const t = pd(MAXD), f = new Date(t);
+  if (n === "month") f.setDate(1); else f.setDate(t.getDate() - (n - 1));
+  Object.assign(RD, {from:iso(f), to:MAXD, y:t.getFullYear(), m:t.getMonth(), step:0}); drawRP();
+}
+function rpMonth(d){ const x = new Date(RD.y, RD.m + d, 1); RD.y = x.getFullYear(); RD.m = x.getMonth(); drawRP(); }
+function rpPick(s){
+  if (RD.step === 0) { RD.from = s; RD.to = s; RD.step = 1; }
+  else if (s < RD.from) { RD.from = s; }
+  else { RD.to = s; RD.step = 0; }
+  drawRP();
+}
+function drawRP(){
+  const box = $("rp"); if (!box) return;
+  const days = spanDays(RD.from, RD.to), first = new Date(RD.y, RD.m, 1), lead = (first.getDay() + 6) % 7;
+  const inMonth = new Date(RD.y, RD.m + 1, 0).getDate(), max = pd(MAXD), atMax = RD.y > max.getFullYear() || (RD.y === max.getFullYear() && RD.m >= max.getMonth());
+  const presetOn = n => RD.to === MAXD && (n === "month" ? RD.from === "2026-12-01" : days === n);
+  let cells = Array.from({length:lead}, () => `<span></span>`).join("");
+  for (let d = 1; d <= inMonth; d++) {
+    const s = iso(new Date(RD.y, RD.m, d)), off = s > MAXD;
+    const cls = [s === RD.from && "s", s === RD.to && "e", s > RD.from && s < RD.to && "in", s === MAXD && "today"].filter(Boolean).join(" ");
+    cells += `<button class="${cls}" ${off ? "disabled" : ""} onclick="rpPick('${s}')">${d}</button>`;
+  }
+  box.innerHTML = `
+    <div class="rp-pre">${[[7,"Last 7 days"],[30,"Last 30 days"],[90,"Last 90 days"],["month","This month"]].map(([n,l]) => `<button class="fchip ${presetOn(n)?"on":""}" onclick="rpPreset(${typeof n==="number"?n:"'month'"})">${l}</button>`).join("")}</div>
+    <div class="rp-sum">
+      <button class="rp-d ${RD.step===0?"on":""}" onclick="RD.step=0;drawRP()"><small>From</small><b>${nice(RD.from)}</b></button>
+      <span class="rp-arrow">${ic('<path d="M5 12h14M13 6l6 6-6 6"/>',16)}</span>
+      <button class="rp-d ${RD.step===1?"on":""}" onclick="RD.step=1;drawRP()"><small>To</small><b>${nice(RD.to)}</b></button>
+    </div>
+    <div class="rp-cal">
+      <div class="rp-h"><button class="rp-nav" aria-label="Previous month" onclick="rpMonth(-1)">${ic('<path d="M15 6l-6 6 6 6"/>',16)}</button><b>${MONTHS[RD.m]} ${RD.y}</b><button class="rp-nav" aria-label="Next month" ${atMax?"disabled":""} onclick="rpMonth(1)">${ic('<path d="M9 6l6 6-6 6"/>',16)}</button></div>
+      <div class="rp-w">${["Mo","Tu","We","Th","Fr","Sa","Su"].map(w => `<span>${w}</span>`).join("")}</div>
+      <div class="rp-g">${cells}</div>
+    </div>
+    <div class="rp-hint">${RD.step===1 ? "Now tap the last day of the range" : "Tap a day to start a new range"}</div>
+    <div class="rp-foot"><span><b>${days} day${days>1?"s":""}</b> selected</span><button class="btn" onclick="applyRange()">Apply</button></div>`;
+}
+const rangeShort = () => { const f = pd(RANGE.from), t = pd(RANGE.to); return `${f.getDate()} ${MON[f.getMonth()]}${f.getFullYear()!==t.getFullYear()?" "+f.getFullYear():""} – ${t.getDate()} ${MON[t.getMonth()]}`; };
 function applyRange(){
-  const f = $("rf").value, t = $("rt").value;
-  if (!f || !t || f > t) return toast("Pick a valid range");
-  RANGE = {from:f, to:t}; closeSheets(); rerender(); toast("Dashboard refreshed");
+  RANGE = {from:RD.from, to:RD.to}; closeSheets(); rerender(); toast("Dashboard refreshed");
 }
 
 /* ---------- trips filter ---------- */
@@ -1708,35 +1862,34 @@ const SCREENS = {
     const alerts = FNOL.filter(f=>!f.decision).slice(0,4);
     return {brand:true, tab:"dashboard", html:`
     <div class="page-head"><h1>Fleet Risk Intelligence</h1><p class="sub">Real-time monitoring and predictive risk assessment</p></div>
-    <button class="date-pill" onclick="openRange()">${ic(I.clock,18)}<span class="d">${rangeTxt()}</span><span class="n">${rangeDays()} days</span></button>
-    <div class="carousel" id="car" onscroll="const i=Math.round(this.scrollLeft/this.clientWidth);document.querySelectorAll('.cdots i').forEach((d,k)=>d.classList.toggle('on',k===i))">
-      ${alerts.map(f=>`<div class="alert"><div class="alert-ic">${ic(I.alert,18)}</div><div style="min-width:0">
-        <h3>${f.type==="Severe Impact"?"SEVERE":"MAJOR"}: ${f.type}</h3><p>Vehicle: ${f.vehicle} · Fleet: ${f.fleet} · ${ago(f.at)}</p>
-        <button class="btn-sm" onclick="go('fnolDetail',{id:'${f.eid}'})">View Details</button></div></div>`).join("")}
+    <div class="duo">
+      <div class="carousel duo-car" id="car">
+      ${alerts.map((f,k)=>`<div class="alert slim tall ${f.type==="Severe Impact"?"sev":""}" role="button" onclick="go('fnolDetail',{id:'${f.eid}'})">
+        <div class="al-t">
+          <b><i class="al-ic">${ic(I.alert,13)}</i>${f.type} <span class="pill ${f.type==="Severe Impact"?"bad":"warn"}">${f.type==="Severe Impact"?"SEVERE":"MAJOR"}</span><span class="al-n">${k+1}/${alerts.length}</span></b>
+          <span class="al-fleet">${f.fleet}</span>
+          <span class="al-meta">${f.vehicle} · ${ago(f.at)}<button class="al-link" onclick="event.stopPropagation();go('fnolDetail',{id:'${f.eid}'})">View ›</button></span>
+        </div></div>`).join("")}
+      </div>
     </div>
-    <div class="cdots">${alerts.map((_,k)=>`<i class="${k?"":"on"}"></i>`).join("")}</div>
     <div class="kpis">
       <div class="kpi tap" onclick="root('fleets')"><div class="kpi-top"><div class="kpi-ic">${ic(I.truck,16)}</div><div class="kpi-val">313</div></div><div class="kpi-label">Total fleets</div></div>
       <div class="kpi"><div class="kpi-top"><div class="kpi-ic">${ic(I.car,16)}</div><div class="kpi-val">826</div></div><div class="kpi-label">Total vehicles</div><div class="kpi-meta"><b>756</b> active · <i>70</i> inactive</div></div>
       <div class="kpi"><div class="kpi-top"><div class="kpi-ic">${ic(I.users,16)}</div><div class="kpi-val">29</div></div><div class="kpi-label">Total drivers</div></div>
       <div class="kpi tap" onclick="root('devices')"><div class="kpi-top"><div class="kpi-ic">${ic(I.signal,16)}</div><div class="kpi-val">64</div></div><div class="kpi-label">Assigned devices</div><div class="kpi-meta">609 total devices</div></div>
-      <div class="kpi wide">
-        <svg class="ring" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.9" fill="none" stroke="#e7f7ed" stroke-width="3.4"/><circle cx="18" cy="18" r="15.9" fill="none" stroke="#16a34a" stroke-width="3.4" stroke-dasharray="98 100" stroke-linecap="round" transform="rotate(-90 18 18)"/><text x="18" y="22" text-anchor="middle" font-size="10" font-weight="700" fill="#0b2f4e">98</text></svg>
-        <div><div class="kpi-label">Avg safety score</div><div class="kpi-meta">Across all 313 fleets in the selected range</div></div>
-      </div>
     </div>
     <section class="card">
-      <div class="card-head"><div class="card-title">Portfolio Performance</div><span class="range-tag">${rangeTxt()}</span></div>
+      <div class="card-head"><div class="card-title">Portfolio Performance</div><button class="range-tag rt-btn" aria-label="Change date range" onclick="openRange()">${ic(I.clock,13)}${rangeShort()}<b>${rangeDays()}d</b>${ic(I.down,11)}</button></div>
       ${listUI("portfolio",{ph:"Search fleets…", area:1, chips:[["ALL","All risk"],["LOW","Low"],["MEDIUM","Medium"],["HIGH","High"]]})}
     </section>
     <section class="card">
-      <div class="card-head"><div class="card-title">Safety Score</div><span class="range-tag">${rangeTxt()}</span></div>
+      <div class="card-head"><div class="card-title">Safety Score</div><button class="range-tag rt-btn" aria-label="Change date range" onclick="openRange()">${ic(I.clock,13)}${rangeShort()}<b>${rangeDays()}d</b>${ic(I.down,11)}</button></div>
       ${safetyChart()}
-      <div class="avg"><div><div class="l">${esc(ORG)} avg. fleet score</div><div class="v">98.44</div></div><div><div class="l">DronaAIm avg. fleet score</div><div class="v">98.79</div></div></div>
-    </section>
-    <section class="card">
-      <div class="card-head"><div class="card-title">Recent FNOL Alerts</div><button class="link" onclick="root('fnol')">View all</button></div>
-      ${FNOL.filter(f=>!f.decision).slice(0,3).map(f=>`<div class="fnol tap" onclick="go('fnolDetail',{id:'${f.eid}'})"><div class="fnol-ic ${f.type==="Severe Impact"?"sev":""}">${ic(I.alert,15)}</div><div class="fnol-body"><div class="fnol-t">${f.type} <span class="pill ${f.type==="Severe Impact"?"bad":"warn"}">${f.type==="Severe Impact"?"SEVERE":"MAJOR"}</span></div><div class="fnol-m">Vehicle: ${f.vehicle} · Fleet: ${f.fleet}</div><div class="fnol-time">${ago(f.at)}</div></div></div>`).join("")}
+      <div class="avg2">
+        <div class="a2"><div class="v">98.44</div><div class="l"><i style="background:var(--navy)"></i><span>${esc(ORG)}</span></div><div class="s">Your average</div></div>
+        <div class="a2"><div class="v">98.79</div><div class="l"><i style="background:var(--orange)"></i><span>DronaAIm</span></div><div class="s">Platform average</div></div>
+      </div>
+      <div class="avg-note">${ic('<path d="M12 5v14M6 13l6 6 6-6"/>',13)}0.35 below the DronaAIm average</div>
     </section>
     <section class="card">
       <div class="card-head"><div class="card-title">Events Breakdown</div><span class="range-tag">${rangeTxt()}</span></div>
@@ -1744,11 +1897,12 @@ const SCREENS = {
         .map(([n,p,c])=>`<div class="bar-row"><div class="top"><span>${n}</span><b>${p}%</b></div><div class="track"><div class="fill" style="width:${Math.max(p,1.5)}%;background:${c}"></div></div></div>`).join("")}
     </section>
     <section class="card">
-      <div class="card-head"><div class="card-title">Device Compliance</div></div>
+      <div class="card-head"><div class="card-title">Device Compliance</div><span class="range-tag">609 devices</span></div>
       <div class="gauge-wrap"><svg viewBox="0 0 200 110" width="200"><path d="M20 100a80 80 0 0 1 160 0" fill="none" stroke="#eef2f6" stroke-width="18" stroke-linecap="round"/><path d="M20 100a80 80 0 0 1 160 0" fill="none" stroke="#0b2f4e" stroke-width="18" stroke-linecap="round" pathLength="100" stroke-dasharray="10.51 100"/></svg>
-        <div class="gauge-val">10.51%</div><div class="gauge-lbl">Assigned rate</div></div>
-      <div class="bar-row"><div class="top"><span>Assigned</span><b>64</b></div><div class="track"><div class="fill" style="width:10.51%;background:var(--green)"></div></div></div>
-      <div class="bar-row"><div class="top"><span>Unassigned</span><b>545</b></div><div class="track"><div class="fill" style="width:89.49%;background:var(--red)"></div></div></div>
+        <div class="gauge-val">10.51%</div><div class="gauge-lbl">Assigned rate</div><div class="gauge-scale"><span>0%</span><span>100%</span></div><div class="gauge-sub"><b>64</b> of <b>609</b> devices are on a vehicle</div></div>
+      <div class="bar-row"><div class="top"><span>Assigned</span><b>64 <em>· 10.5%</em></b></div><div class="track"><div class="fill" style="width:10.51%;background:var(--green)"></div></div><div class="bar-meta">Linked to a vehicle VIN and recording trips</div></div>
+      <div class="bar-row"><div class="top"><span>Unassigned</span><b>545 <em>· 89.5%</em></b></div><div class="track"><div class="fill" style="width:89.49%;background:var(--red)"></div></div><div class="bar-meta">Not on a vehicle yet, so nothing is recorded</div></div>
+      <button class="link" style="display:flex;align-items:center;gap:4px;margin-top:2px" onclick="root('devices')">View devices ${ic(I.chev,14)}</button>
     </section>`, after:()=>drawList("portfolio")};
   },
 
