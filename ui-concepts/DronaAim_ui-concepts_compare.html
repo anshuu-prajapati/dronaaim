@@ -7,8 +7,8 @@
 <!--
   Five UI directions for the native Android (Kotlin + Jetpack Compose) DronaAIm app, three screens each.
   All names, plates, numbers and places are DEMO DATA (made up). No real customer data is used, because this repo is public.
-  Open this file in a browser. Add ?only=a (b, f, c, d, e) to show just one concept (used to render the PNGs in images/).
-  Concept 2B (key f) = Clean Daylight layout with the DronaAIm web portal's exact colours and logo.
+  Open this file in a browser. Add ?only=a (b, c, d, e) to show just one concept (used to render the PNGs in images/).
+  Concept 2 (Clean Daylight) uses the DronaAIm web portal's exact colours and logo.
 -->
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&family=Roboto:wght@400;500;700;900&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -124,7 +124,7 @@
 <body>
 <div class="pagehead" id="head">
   <h1>DronaAIm app — 5 UI concepts to choose from</h1>
-  <p>Native Android app in <b>Kotlin + Jetpack Compose</b>. Every concept is designed for the phone first (thumb-reachable bottom navigation, cards, bottom sheets, swipe), not a shrunk web portal. Each shows three key screens. Pick one (or mix: e.g. "D's layout with A's dark colours") and we build the app on it. <b>New: concept 2B</b> keeps the Clean Daylight layout and uses the DronaAIm web portal's own colours and logo.</p>
+  <p>Native Android app in <b>Kotlin + Jetpack Compose</b>. Every concept is designed for the phone first (thumb-reachable bottom navigation, cards, bottom sheets, swipe), not a shrunk web portal. Each shows three key screens. Pick one (or mix: e.g. "D's layout with A's dark colours") and we build the app on it. <b>Concept 2 now uses the DronaAIm web portal's own colours and logo.</b></p>
   <span class="demo">All names, vehicles, plates and numbers below are demo data.</span>
 </div>
 <div id="root"></div>
@@ -663,12 +663,9 @@ const CONCEPTS = [
   { k: "a", n: "1", name: "Midnight Pro", tag: "Dark, premium command-centre. Glowing scores and alerts, glass bottom bar, live map in night mode.", color: "#22D3EE", sw: ["#070B16", "#111A2E", "#22D3EE", "#A3E635", "#F43F5E"], pills: ["Dark mode", "Manrope"], cls: "A", st: "#E8EEF8", gb: "#E8EEF8",
     screens: [[A1, "Insurer home"], [A2, "FNOL / crash detail"], [A3, "Live map (fleet manager)"]],
     feels: "Tesla app, Robinhood, CRED", good: "Instant “wow”; easy on the eyes in trucks at night; alerts stand out.", watch: "Dark-only looks heavy in bright sunlight — we would also ship a light theme.", compose: "Material 3 dark colour scheme + custom glass NavigationBar; Canvas for rings/sparklines." },
-  { k: "b", n: "2", name: "Clean Daylight", tag: "Light and airy fintech style. One bold blue hero card, round quick actions, clear cards with risk bars.", color: "#2563EB", sw: ["#F4F6FB", "#FFFFFF", "#2563EB", "#10B981", "#EF4444"], pills: ["Light mode", "Plus Jakarta Sans"], cls: "B", st: "#0E1A2B", gb: "#0E1A2B",
-    screens: [[B1, "Insurer home"], [B2, "Fleets list"], [B3, "Fleet detail", "#fff"]],
-    feels: "Google Pay, Revolut, PhonePe", good: "Very readable, trustworthy for insurers, simplest to learn.", watch: "Less dramatic than A or E; needs good photos/charts to feel rich.", compose: "Standard Material 3 light theme, Cards, LazyColumn, SegmentedButton — fastest to build." },
-  { k: "f", n: "2B", isNew: true, name: "Clean Daylight × DronaAIm portal colours", tag: "Exactly the Clean Daylight layout, recoloured with the DronaAIm web portal's own colours and logo: navy hero and navy bottom bar like the portal sidebar, green brand accents, the portal's risk / alert / event colours, Poppins + Inter.", color: "#003350", sw: ["#F3F4F6", "#FFFFFF", "#003350", "#3F5C7B", "#82D760", "#5A9A42", "#EA580C", "#D32F2F", "#9B59B6"], pills: ["Light mode", "Portal colours", "Poppins + Inter"], cls: "F", st: "#003350", gb: "#003350",
+  { k: "b", n: "2", name: "Clean Daylight — DronaAIm portal colours", tag: "Light and airy layout: one bold hero card, round quick actions, clear cards with risk bars. Every colour is the DronaAIm web portal's own (navy, green, the portal's risk / alert / event colours), with the portal logo and the portal's fonts (Poppins + Inter).", color: "#003350", sw: ["#F3F4F6", "#FFFFFF", "#003350", "#3F5C7B", "#82D760", "#5A9A42", "#EA580C", "#D32F2F", "#9B59B6"], pills: ["Light mode", "Portal colours", "Poppins + Inter"], cls: "F", st: "#003350", gb: "#003350",
     screens: [[F1, "Insurer home"], [F2, "Fleets list"], [F3, "Fleet detail", "#fff"]],
-    feels: "The DronaAIm portal, as a native phone app", good: "Users who know the portal recognise it instantly: same navy, green, logo, risk chips and event colours. Light, readable outdoors.", watch: "Colours are fixed to the portal brand, so any brand change must be made in one shared theme file.", compose: "Material 3 light colour scheme with primary #003350, secondary #82D760, background #F3F4F6; navy NavigationBar with a white selected indicator." },
+    feels: "The DronaAIm portal, as a native phone app", good: "Users who know the portal recognise it instantly: same navy, green, logo, risk chips and event colours. Very readable outdoors, simplest to learn.", watch: "Calmer than A or E; brand colours live in one shared theme so any brand change is one edit.", compose: "Material 3 light colour scheme (primary #003350, secondary #82D760, background #F3F4F6); navy NavigationBar with a white selected indicator — fastest to build." },
   { k: "c", n: "3", name: "Live Ops Map", tag: "Map-first like Uber / Swiggy order tracking. The map is the home screen; everything else lives in a draggable bottom sheet.", color: "#16A34A", sw: ["#EEF1F4", "#FFFFFF", "#111111", "#16A34A", "#F59E0B"], pills: ["Map-first", "Inter"], cls: "C", st: "#111", gb: "#111",
     screens: [[C1, "Fleet manager home = live map"], [C2, "Vehicle on a trip"], [C3, "Trip timeline"]],
     feels: "Uber, Swiggy tracking, Rapido", good: "Perfect for fleet managers who live on the map; feels very “real-time”.", watch: "Insurers care more about scores than maps — pair with B or D for the insurer role.", compose: "Google Maps Compose (or Mapbox) + BottomSheetScaffold with drag states." },
@@ -694,8 +691,7 @@ document.getElementById("root").innerHTML = CONCEPTS.filter(c => !only || c.k ==
 document.getElementById("cmp").innerHTML = `<h2>Side-by-side</h2><table>
 <tr><th>#</th><th>Concept</th><th>Wow factor</th><th>Easy to read outdoors</th><th>Native Android feel</th><th>Best for</th><th>Build effort (Compose)</th></tr>
 ${[["1", "Midnight Pro", 5, 3, 4, "Both roles, night use, premium brand", "Medium"],
-   ["2", "Clean Daylight", 3, 5, 4, "Insurers, first-time users", "Low"],
-   ["2B", "Clean Daylight × portal colours", 4, 5, 4, "Both roles; users who already know the portal", "Low"],
+   ["2", "Clean Daylight — portal colours", 4, 5, 4, "Both roles; users who already know the portal", "Low"],
    ["3", "Live Ops Map", 4, 4, 4, "Fleet managers (map all day)", "Medium–High"],
    ["4", "Material You Bento", 4, 5, 5, "Both roles, long-term maintainability", "Low"],
    ["5", "Vibrant Story", 5, 4, 3, "Engagement, drivers, demos", "Medium"]].map(r => `<tr><td><b>${r[0]}</b></td><td><b>${r[1]}</b></td><td class="stars">${"★".repeat(r[2])}${"☆".repeat(5 - r[2])}</td><td class="stars">${"★".repeat(r[3])}${"☆".repeat(5 - r[3])}</td><td class="stars">${"★".repeat(r[4])}${"☆".repeat(5 - r[4])}</td><td>${r[5]}</td><td>${r[6]}</td></tr>`).join("")}
