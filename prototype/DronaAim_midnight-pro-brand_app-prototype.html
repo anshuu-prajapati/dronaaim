@@ -23,7 +23,7 @@
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
-body{font-family:Inter,system-ui,sans-serif;background:radial-gradient(circle at 30% 20%,#0B3350,#020A12 70%);color:var(--ink);display:flex;justify-content:center;align-items:center;min-height:100vh;padding:20px;gap:40px}
+body{font-family:Inter,system-ui,sans-serif;background:radial-gradient(circle at 30% 20%,#0B3350,#020A12 70%);color:var(--ink);display:flex;justify-content:center;align-items:safe center;min-height:100vh;padding:12px 20px;gap:40px}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 input,select{font:inherit;color:inherit}
 .side{max-width:300px;color:#9FB0C8;font-size:13.5px;line-height:1.6}
@@ -967,7 +967,8 @@ function render(anim) {
 }
 // status bar icons + clock
 $("sicons").innerHTML = `${ic("wifi", 15, "#E8EEF8", 2.2)}<svg width="16" height="12" viewBox="0 0 16 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="#E8EEF8"/><rect x="4.3" y="5.5" width="3" height="6.5" rx="1" fill="#E8EEF8"/><rect x="8.6" y="3" width="3" height="9" rx="1" fill="#E8EEF8"/><rect x="12.9" y="0" width="3" height="12" rx="1" fill="#E8EEF8"/></svg><svg width="24" height="12" viewBox="0 0 24 12"><rect x=".5" y=".5" width="20" height="11" rx="3" fill="none" stroke="#E8EEF8" opacity=".5"/><rect x="2" y="2" width="14" height="8" rx="1.8" fill="#E8EEF8"/></svg>`;
-const tick = () => { const d = new Date(); $("clock").textContent = `${d.getHours() % 12 || 12}:${pad2(d.getMinutes())}`; }; tick(); setInterval(tick, 30000);
+const tick = () => { const d = new Date(); $("clock").innerHTML = `${d.getHours() % 12 || 12}:${pad2(d.getMinutes())}<span style="font-weight:600;opacity:.65;margin-left:6px">${d.toLocaleDateString("en-US", { weekday: "short", day: "numeric", month: "short" })}</span>`; }; tick(); setInterval(tick, 30000);
+const fitPhone = () => { const ph = document.querySelector(".phone"); if (!ph) return; if (innerWidth <= 500) { ph.style.zoom = ""; return; } ph.style.zoom = Math.min(1, (innerHeight - 24) / 872).toFixed(3); }; fitPhone(); addEventListener("resize", fitPhone);
 document.head.insertAdjacentHTML("beforeend", "<style>@keyframes spin{to{transform:rotate(360deg)}}</style>");
 
 $("sideLogo").innerHTML = logoPill(34);
