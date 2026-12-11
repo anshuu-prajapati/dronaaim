@@ -49,6 +49,8 @@
   .appbar-top{display:flex;align-items:center;gap:6px}
   .logo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:17px;letter-spacing:.2px;flex:1}
   .logo-mark{width:28px;height:28px;border-radius:8px;background:#fff;color:var(--navy);display:grid;place-items:center;font-weight:800;font-size:15px}
+  .logo-mark img{width:56%;height:auto;display:block}
+  .logo em,.login h2 em{font-style:normal;color:#83d860}
   .bar-title{flex:1;min-width:0;font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:8px}
   .bar-title small{display:block;font-size:11.5px;font-weight:500;opacity:.75}
   .icon-btn{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;position:relative;flex:none}
@@ -580,6 +582,7 @@
   .lhead.stick.stuck .fchip{padding:5px 11px;font-size:11.5px}
   .lhead.stick.stuck .list-meta{max-height:0;opacity:0;padding-bottom:0}
   .list-area.area{max-height:460px;overflow:auto;margin:0 -6px;padding:0 6px;overscroll-behavior:contain}
+  .list-area.area:has(.tbl){margin:0;padding:0;border-radius:16px}
   .list-area.area .tbl{overflow:visible;box-shadow:none}
   .tbl{overflow-x:auto;background:#fff;border-radius:16px;box-shadow:var(--shadow);margin-bottom:10px}
   .card .tbl{background:var(--bg);box-shadow:none}
@@ -1185,7 +1188,7 @@ const unreadDot = () => curNotifs().some(n=>!n.read) ? '<span class="badge-dot">
 function brandBar(){
   const r = ROLES[ROLE];
   return `<div class="appbar-top">
-    <div class="logo"><div class="logo-mark">D</div>DronaAIm</div>
+    <div class="logo"><div class="logo-mark"><img src="${LOGO_MARK}" alt=""></div><span>Drona<em>AI</em>m</span></div>
     <button class="icon-btn" aria-label="Notifications" onclick="go('notifications')">${ic(I.bell,20)}${unreadDot()}</button>
     <button class="avatar" aria-label="Profile" onclick="go('profile')">AP</button>
   </div>
@@ -1569,7 +1572,7 @@ const LISTS = {
       ${kv([["Event ID",e.id],["Trip ID",e.t.code],["Event time",fmtDT(e.at)+" "+e.tz,1],["Location",e.loc,1]])}</div>`
   },
   portfolio: {
-    noun:"fleets", view:"table", all:()=>FLEETS,
+    noun:"fleets", view:"cards", all:()=>FLEETS,
     get: s => FLEETS.filter(f => (s.chip==="ALL" || f.r===s.chip) && match(s.q,[f.n,f.fid])),
     cnt: c => FLEETS.filter(f => c==="ALL" || f.r===c).length,
     sorts: [["Miles, high to low",(a,b)=>b.m-a.m],["Safety score, high to low",(a,b)=>b.s-a.s],["Safety score, low to high",(a,b)=>a.s-b.s],["Events per mile, high to low",(a,b)=>b.e-a.e],["Total devices, high to low",(a,b)=>b.td-a.td],["Devices to provision, high to low",(a,b)=>b.p-a.p],["Fleet name, A to Z",(a,b)=>a.n.localeCompare(b.n)]],
@@ -1926,10 +1929,11 @@ let FD_I = null;
 let FNOL_TAB = "pending", FD_TAB = "Vehicles", NTAB = "All", HC_CAT = "All Topics", HC_Q = "", MAP_SAT = false;
 let TZ = "IST (India Standard Time)";
 
+const LOGO_MARK = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADsAAABACAYAAACkwA+xAAACU0lEQVR42u3bwVHbQBSA4X8VcTMTdxBxS24anNzlCrJUgOiABhjjSQO4ApQKolRg5cYBGHHKkaUDNYA3B+Hx4AgiJyuPtS9vxte1Pr232qedlWKkLdsKSwVUACgMUGG5Y0EJlJS56fLv1Vaxf74ZBihY8J0yz/3GNsOnrjK+u9jnUfDIyb+iA/oRCW+451BfEuvId+yyDtMn9MTnMm6e0wvGm5R2QF9DEREw56NO/McuwZY5o6Nj/7Grms7agD3BtgN7hAWwF3zSsRAsQx75RqyHErDLp/REBrYGnzYtSX5i66ZjIgcLyXp2fcb+ll2/sWvZ9R0LlmM5WNDLdVcCdkiABggdD/zV0TjvgMThdcXusTd56mScQ52inGI/A6cSyrhuIWM9lIGtazgOuxr7y880QdF2Y6w6e58ddYpdEHWGtRCplg8ZC2YLuY3llLHibYhlKgJrOQi5zc+lJFdOGf/Her3UjvRlY/Nc/zZtF8e7jYVURFoV93LK2PIQdncjMQvb8pXPPh0q6TZMZ9izD1kBFDv0KDZyyvg6LwIh8/WH+52KkZ47urjIMbdwj3W1b6Scz9dCSgdluM7FYAs5vfHe6n3dd2zG1eqcVCAlq75jn2XVZ6xZz6q/WMt0Pau+Ymfc5llzb+Fb+e5z/nIj5dc8HVPkle/YGnr1+tnjQAq0/1hF2Rbad+yMQXtoF++z24gKOOFm84+cgt5lc5+Dv4H2KbMZe81dkS/YCsWMARevrZ39xVruUBQo8uVWissIO7jgh9bLBhgshoCSAaWrDL4UvwDg3bY8EAKxJQAAAABJRU5ErkJggg==";
 const SCREENS = {
   login: () => ({bare:true, html:`<div class="login">
-    <div class="logo-mark">D</div>
-    <h2>DronaAIm</h2><p>Fleet risk intelligence</p>
+    <div class="logo-mark"><img src="${LOGO_MARK}" alt=""></div>
+    <h2>Drona<em class="ai">AI</em>m</h2><p>Fleet risk intelligence</p>
     <div class="login-card" id="form">
       <div class="field"><label>Email</label><input type="email" placeholder="name@company.com" value="you@example.com"></div>
       <div class="field"><label>Password</label><input type="password" value="password"></div>
@@ -2180,7 +2184,6 @@ const SCREENS = {
     const done = TRIPS.filter(t=>t.f===KS && t.status==="Completed").slice(0,3);
     return {brand:true, tab:"fmDash", html:`
     <div class="page-head"><h1>Fleet Overview</h1><p class="sub">Safety, activity and live positions</p></div>
-    <button class="date-pill" onclick="openRange()">${ic(I.clock,18)}<span class="d">${rangeTxt()}</span><span class="n">${rangeDays()} days</span></button>
     <div class="kpis">
       <div class="kpi tap" onclick="root('fmVehicles')"><div class="kpi-top"><div class="kpi-ic">${ic(I.car,16)}</div><div class="kpi-val">48</div></div><div class="kpi-label">Total vehicles</div><div class="kpi-meta"><b>44</b> active · <i>4</i> inactive</div></div>
       <div class="kpi tap" onclick="root('fmDrivers')"><div class="kpi-top"><div class="kpi-ic">${ic(I.users,16)}</div><div class="kpi-val">27</div></div><div class="kpi-label">Total drivers</div><div class="kpi-meta">26 active</div></div>
@@ -2188,13 +2191,13 @@ const SCREENS = {
       <div class="kpi tap" onclick="root('fmDevices')"><div class="kpi-top"><div class="kpi-ic">${ic(I.signal,16)}</div><div class="kpi-val">25</div></div><div class="kpi-label">Total devices</div><div class="kpi-meta"><b>${on}</b> online · ${25-on} offline · <i>${un}</i> unassigned</div></div>
     </div>
     <section class="card">
-      <div class="card-head"><div class="card-title">Safety Score</div><span class="range-tag">${rangeTxt()}</span></div>
+      <div class="card-head"><div class="card-title">Safety Score</div><button class="range-tag rt-btn" aria-label="Change date range" onclick="openRange()">${ic(I.clock,13)}${rangeShort()}<b>${rangeDays()}d</b>${ic(I.down,11)}</button></div>
       <div class="gauge-wrap"><svg viewBox="0 0 200 110" width="200"><path d="M20 100a80 80 0 0 1 160 0" fill="none" stroke="#eef2f6" stroke-width="16" stroke-linecap="round"/><path d="M20 100a80 80 0 0 1 160 0" fill="none" stroke="#16a34a" stroke-width="16" stroke-linecap="round" pathLength="100" stroke-dasharray="99.3 100"/></svg>
         <div class="gauge-val">99.3<span style="font-size:13px;color:var(--muted);font-weight:600"> / 100</span></div><span class="pill ok" style="margin-top:6px">EXCELLENT</span></div>
       <div class="evgrid">${counts.map(([n,c])=>`<div><b>${c}</b><span>${n}</span></div>`).join("")}</div>
     </section>
     <section class="card">
-      <div class="card-head"><div class="card-title">Safety Trend</div><span class="range-tag">Updated 2 min ago</span></div>
+      <div class="card-head"><div class="card-title">Safety Trend</div><button class="range-tag rt-btn" aria-label="Change date range" onclick="openRange()">${ic(I.clock,13)}${rangeShort()}<b>${rangeDays()}d</b>${ic(I.down,11)}</button></div>
       ${trendChart()}
       <div class="legend"><span><i style="background:var(--navy)"></i>K S Trans Service Co</span><span><i style="background:var(--orange)"></i>DronaAIm average</span></div>
     </section>
