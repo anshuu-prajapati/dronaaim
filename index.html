@@ -57,7 +57,35 @@
   .avatar{width:32px;height:32px;border-radius:50%;background:#cfe0f0;color:var(--navy);font-weight:700;font-size:12px;display:grid;place-items:center;flex:none}
   .context{margin-top:12px;display:flex;gap:8px}
   .chip{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:6px 10px;font-size:12px;white-space:nowrap}
-  .chip.org{flex:1;min-width:0}
+  .chip.org{flex:1;min-width:0;border-radius:16px;padding:6px 12px 6px 10px;white-space:normal;text-align:left}
+  .chip.org .cx{display:flex;flex-direction:column;min-width:0;gap:1px;line-height:1.25}
+  .chip.org .cx .on{font-weight:600;overflow:visible}
+  .chip.org .cx .role{font-size:11px}
+  .chip .dd{flex:none;opacity:.75;transition:transform .2s;margin-left:auto}
+  .chip.open{background:rgba(255,255,255,.24)}
+  .chip.open .dd{transform:rotate(180deg)}
+  .drop-ov{position:absolute;inset:0;z-index:34}
+  .drop{position:absolute;z-index:35;box-sizing:border-box;background:#fff;border-radius:18px;box-shadow:0 18px 44px rgba(15,30,46,.24);padding:6px;animation:dropIn .16s ease-out;max-height:60%;overflow-y:auto}
+  .drop h5{font-size:11px;color:var(--muted);font-weight:600;padding:8px 10px 6px;margin:0}
+  .drop button{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border-radius:12px;text-align:left;color:var(--ink)}
+  .drop button:active{background:var(--bg)}
+  .drop button.on{background:var(--sky)}
+  .drop .d-ic{width:32px;height:32px;border-radius:10px;background:var(--bg);color:var(--navy);display:grid;place-items:center;flex:none}
+  .drop button.on .d-ic{background:#fff}
+  .drop .t{flex:1;min-width:0}
+  .drop .t b{display:block;font-size:13.5px;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .drop .t small{display:block;font-size:11.5px;color:var(--muted);margin-top:1px}
+  .drop .ck{color:var(--blue);flex:none}
+  .drop.compact{width:max-content;padding:4px;border-radius:14px}
+  .drop.compact h5{padding:6px 8px 4px}
+  .drop.compact button{gap:8px;padding:6px 8px;border-radius:10px}
+  .drop.compact button b{font-size:13px;color:var(--navy);width:32px;flex:none}
+  .drop.compact button small{font-size:11.5px;color:var(--muted);white-space:nowrap}
+  .drop.compact .ck{width:14px;margin-left:6px}
+  .drop.chipdrop{padding:4px;border-radius:16px}
+  .drop.chipdrop button{padding:7px 10px;border-radius:12px;font-size:12px;font-weight:600;color:var(--navy);gap:6px}
+  .drop.chipdrop .ck{margin-left:auto;color:var(--blue);display:grid;place-items:center}
+  @keyframes dropIn{from{opacity:0;transform:translateY(-6px)}}
   .chip.org span{overflow:hidden;text-overflow:ellipsis}
   .chip .role{color:#8ee3a6;font-weight:600}
 
@@ -535,6 +563,22 @@
   .xbtn{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 12px;border-radius:999px;background:var(--navy);color:#fff;font-size:12px;font-weight:600}
   .xbtn.ghost{background:#fff;color:var(--navy);box-shadow:inset 0 0 0 1px #cfd9e3}
   .card .xbtn.ghost{background:transparent}
+  .lhead.stick{position:sticky;top:-16px;z-index:5;background:var(--bg);margin:-16px -18px 0;padding:16px 18px 0;transition:box-shadow .2s}
+  .lhead.stick.has-top{margin-top:-12px;padding-top:12px;top:-16px}
+  .lhead.stick .list-meta{margin-bottom:0;padding-bottom:10px}
+  .lhead.stick.stuck{box-shadow:0 8px 14px -10px rgba(15,30,46,.25)}
+  /* squish: the stuck header shrinks so the cards get the room */
+  .lhead.stick .seg,.lhead.stick .seg button,.lhead.stick .search,.lhead.stick .tool-btn,.lhead.stick .tools,.lhead.stick .filters,.lhead.stick .fchip,.lhead.stick .list-meta{transition:height .22s ease,padding .22s ease,margin .22s ease,font-size .22s ease,max-height .22s ease,opacity .18s ease,border-radius .22s ease}
+  .lhead.stick .list-meta{max-height:40px;overflow:hidden}
+  .lhead.stick.stuck .seg{padding:5px;margin-bottom:8px;border-radius:15px}
+  .lhead.stick.stuck .seg button{height:28px;font-size:12px;border-radius:10px}
+  .lhead.stick.stuck .tools{margin-bottom:8px}
+  .lhead.stick.stuck .search{height:36px;border-radius:13px}
+  .lhead.stick.stuck .search input{font-size:13px}
+  .lhead.stick.stuck .tool-btn{height:36px;min-width:36px;border-radius:13px}
+  .lhead.stick.stuck .filters{margin-bottom:0;padding-bottom:10px}
+  .lhead.stick.stuck .fchip{padding:5px 11px;font-size:11.5px}
+  .lhead.stick.stuck .list-meta{max-height:0;opacity:0;padding-bottom:0}
   .list-area.area{max-height:460px;overflow:auto;margin:0 -6px;padding:0 6px;overscroll-behavior:contain}
   .list-area.area .tbl{overflow:visible;box-shadow:none}
   .tbl{overflow-x:auto;background:#fff;border-radius:16px;box-shadow:var(--shadow);margin-bottom:10px}
@@ -1127,6 +1171,12 @@ function render(){
   if (!S.bare) bar.className = "appbar" + (S.brand ? "" : " subbar"), bar.innerHTML = S.brand ? brandBar() : subBar(S);
   if (!S.bare && !S.noTabs) drawTabs(S.tab);
   content.innerHTML = S.html;
+  // the sticky list header squishes once it reaches the top; its resting spot is measured once so the shrink can't make it flicker
+  const lh0 = content.querySelector(".lhead.stick");
+  if (lh0) lh0._t = lh0.offsetTop - content.offsetTop - 16;
+  content.onscroll = () => { const lh = content.querySelector(".lhead.stick"); if (!lh) return;
+    if (lh._t == null) lh._t = 0;
+    lh.classList.toggle("stuck", content.scrollTop > Math.max(lh._t, 0) + 4); };
   $("fab").innerHTML = S.fab || "";
   if (S.after) S.after();
   drawAgent();
@@ -1140,8 +1190,8 @@ function brandBar(){
     <button class="avatar" aria-label="Profile" onclick="go('profile')">AP</button>
   </div>
   <div class="context">
-    <button class="chip org" onclick="go('profile')">${ic(I.building,14)}<span>${esc(r.org)}</span><span class="role">· ${r.role}</span></button>
-    <button class="chip" onclick="go('profile')">${ic(I.clock,14)}${TZ.split(" ")[0]}</button>
+    <button class="chip org" aria-haspopup="menu" onclick="roleDrop(this)">${ic(I.building,14)}<span class="cx"><span class="on">${esc(r.org)}</span><span class="role">${r.role}</span></span>${ic(I.down,12).replace("<svg","<svg class='dd'")}</button>
+    <button class="chip" aria-haspopup="menu" onclick="tzDrop(this)">${ic(I.clock,14)}${TZ.split(" ")[0]}${ic(I.down,12).replace("<svg","<svg class='dd'")}</button>
   </div>`;
 }
 function subBar(S){
@@ -1159,7 +1209,38 @@ function sheet(title, html, sub=""){
   $("sheet").innerHTML = `<div class="grab"></div><h4>${title}</h4>${sub?`<div class="sheet-sub">${sub}</div>`:'<div style="height:8px"></div>'}${html}`;
   $("scrim").classList.add("on"); $("sheet").classList.add("on"); $("sheet").scrollTop = 0;
 }
-function closeSheets(){ $("scrim").classList.remove("on"); $("sheet").classList.remove("on"); }
+function closeSheets(){ $("scrim").classList.remove("on"); $("sheet").classList.remove("on"); closeDrop(); }
+
+/* dropdown menus anchored under a button (role and time zone chips) */
+const TZS = ["IST (India Standard Time)","UTC","EST (Eastern)","CST (Central)","MST (Mountain)","PST (Pacific)"];
+function openDrop(btn, html, fit){
+  closeDrop();
+  const scr = $("screen");
+  const ov = document.createElement("div"); ov.id = "dropov"; ov.className = "drop-ov"; ov.onclick = closeDrop; scr.appendChild(ov);
+  const d = document.createElement("div"); d.id = "drop"; d.className = "drop" + (fit === "chip" ? " chipdrop" : fit ? " compact" : ""); d.setAttribute("role", "menu"); d.innerHTML = html;
+  scr.appendChild(d);
+  // position relative to the dropdown's own containing block, inside the visible screen
+  const pr = d.offsetParent.getBoundingClientRect(), sc = scr.getBoundingClientRect(), b = btn.getBoundingClientRect();
+  const k = pr.width / d.offsetParent.offsetWidth || 1, sL = (sc.left - pr.left) / k, sW = sc.width / k;
+  const w = fit === "chip" ? Math.max(b.width / k, 84) : fit ? Math.min(sW - 24, d.offsetWidth) : Math.min(sW - 24, Math.max(b.width / k, 250));
+  let left = fit ? (b.right - pr.left) / k - w : (b.left - pr.left) / k;   // compact menus line up with the chip's right edge
+  left = Math.max(sL + 12, Math.min(left, sL + sW - 12 - w));
+  d.style.top = ((b.bottom - pr.top) / k + (fit === "chip" ? 4 : 8)) + "px"; d.style.left = left + "px"; d.style.width = w + "px";
+  btn.classList.add("open"); btn.setAttribute("aria-expanded", "true");
+}
+function closeDrop(){
+  ["drop","dropov"].forEach(id => { const e = $(id); if (e) e.remove(); });
+  document.querySelectorAll(".chip.open").forEach(c => { c.classList.remove("open"); c.setAttribute("aria-expanded", "false"); });
+}
+function roleDrop(btn){
+  if (btn.classList.contains("open")) return closeDrop();
+  openDrop(btn, `<h5>Switch role</h5>${ROLES.map((r,i) => `<button role="menuitem" class="${i===ROLE?"on":""}" onclick="closeDrop();switchRole(${i})"><span class="d-ic">${ic(r.portal==="fm"?I.truck:I.building,16)}</span><span class="t"><b>${esc(r.org)}</b><small>${r.role} · ${r.portal==="fm"?"Fleet Manager portal":"Insurer portal"}</small></span>${i===ROLE?`<span class="ck">${ic(I.check,16)}</span>`:""}</button>`).join("")}`);
+}
+function tzDrop(btn){
+  if (btn.classList.contains("open")) return closeDrop();
+  openDrop(btn, TZS.map(z => `<button role="menuitem" class="${z===TZ?"on":""}" aria-label="${z}" onclick="setTZ('${z}')">${z.split(" ")[0]}<span class="ck">${z===TZ?ic(I.check,13):""}</span></button>`).join(""), "chip");
+}
+function setTZ(z){ closeDrop(); if (z === TZ) return; TZ = z; rerender(); toast("Times now show in " + z); }
 let DLG_FN = null;
 function confirmBox(title, body, ok, fn, danger, cancel){
   $("dlgT").textContent = title; $("dlgB").innerHTML = body;
@@ -1239,7 +1320,7 @@ function listUI(key, o){
   s.f = s.f || {};
   const nf = fcount(s), view = L.cols ? viewOf(key) : "cards", table = view === "table";
   const extra = Object.entries(s.f);
-  return `<div class="tools">
+  return `<div class="lhead${o.area?"":" stick"}${o.top?" has-top":""}">${o.top||""}<div class="tools">
       <label class="search">${ic(I.search,16)}<input value="${esc(s.q)}" placeholder="${o.ph}" oninput="ls('${key}').q=this.value;ls('${key}').n=10;drawList('${key}')"></label>
       ${L.cols ? `<button class="tool-btn ghost fbtn" aria-label="Sort, filter and view" onclick="openListMenu('${key}')"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/></svg>${nf?`<span class="fbadge">${nf}</span>`:""}</button>` : ""}
       ${L.sorts && !L.cols ? `<button class="tool-btn ghost" aria-label="Sort" onclick="openSort('${key}')">${ic(I.sort,16)}</button>` : ""}
@@ -1249,7 +1330,7 @@ function listUI(key, o){
     ${o.chips && !L.cols ? `<div class="filters">${o.chips.map(([v,l]) => `<button class="fchip ${chipOn(key,v)?"on":""}" onclick="setChip('${key}','${v}')">${l}${L.cnt?` <span class="cn">${fmtN(L.cnt(v))}</span>`:""}</button>`).join("")}</div>` : ""}
     ${L.cols && !table && extra.length ? `<div class="filters fbar">${extra.map(([k,fl]) => { const c = colByK(key,k);
         return `<button class="fchip act" onclick="openColMenu('${key}',${L.cols.indexOf(c)})">${c.l}: ${esc(fsum(c,fl))}<span class="x" onclick="event.stopPropagation();removeFilter('${key}','${k}')">${ic(XI,13)}</span></button>`; }).join("")}</div>` : ""}
-    <div class="list-meta"><span class="lm-l"><span id="cnt-${key}"></span><span id="sl-${key}" class="lm-s"></span></span><span class="lm-r"><span id="cl-${key}"></span>${o.noExport ? "" : `<button class="xbtn" onclick="openExport('${L.noun}','${key}')">${ic(I.dl,14)}Export</button>`}</span></div>
+    <div class="list-meta"><span class="lm-l"><span id="cnt-${key}"></span><span id="sl-${key}" class="lm-s"></span></span><span class="lm-r"><span id="cl-${key}"></span>${o.noExport ? "" : `<button class="xbtn" onclick="openExport('${L.noun}','${key}')">${ic(I.dl,14)}Export</button>`}</span></div></div>
     <div class="list-area${o.area?" area":""}" id="la-${key}"><div id="list-${key}"></div></div>`;
 }
 function setView(key, v){ ls(key).view = v; rerender(); }
@@ -1998,9 +2079,8 @@ const SCREENS = {
   fnol: () => {
     return {title:"FNOL", subtitle:"First Notice of Loss", tab:"fnol", html:`
       <div class="notice orange">${ic(I.ext,16)}<div>A new FNOL portal is available. <button class="link" onclick="toast('Opens the new FNOL portal in an in-app browser')">Open it</button></div></div>
-      <div class="seg"><button class="${FNOL_TAB==="pending"?"on":""}" onclick="FNOL_TAB='pending';ls('fnol').n=10;rerender()">Decision Pending (${469-DECIDED})</button><button class="${FNOL_TAB==="made"?"on":""}" onclick="FNOL_TAB='made';ls('fnol').n=10;rerender()">Decision Made</button></div>
       <div class="notice">${ic(I.info,16)}<div>Events are flagged by AI. Review each one before you decide.</div></div>
-      ${listUI("fnol",{ph:"Event ID, fleet, vehicle, IMEI or VIN", noExport:true, chips:[["ALL","All types"],["Impact","Impact"],["Severe Impact","Severe impact"]]})}
+      ${listUI("fnol",{ph:"Event ID, fleet, vehicle, IMEI or VIN", noExport:true, top:`<div class="seg"><button class="${FNOL_TAB==="pending"?"on":""}" onclick="FNOL_TAB='pending';ls('fnol').n=10;rerender()">Decision Pending (${469-DECIDED})</button><button class="${FNOL_TAB==="made"?"on":""}" onclick="FNOL_TAB='made';ls('fnol').n=10;rerender()">Decision Made</button></div>`, chips:[["ALL","All types"],["Impact","Impact"],["Severe Impact","Severe impact"]]})}
 `,
       after:()=>drawList("fnol")};
   },
@@ -2090,7 +2170,7 @@ const SCREENS = {
     <div class="section-lbl">Available roles</div>
     <div class="card" style="padding:4px 12px">${ROLES.map((r,i)=>`<button class="list-item" onclick="switchRole(${i})"><span class="li-ic">${ic(r.portal==="fm"?I.truck:I.building,16)}</span><span class="grow">${esc(r.org)}<div class="sub2">${r.role}</div></span>${i===ROLE?`<span class="check">${ic(I.check,18)}</span>`:""}</button>`).join("")}</div>
     <div class="section-lbl">Preferences</div>
-    <div class="card"><div class="field" style="margin:0"><label>Time zone</label><select onchange="TZ=this.value;toast('Times now show in '+this.value)">${["IST (India Standard Time)","UTC","EST (Eastern)","CST (Central)","MST (Mountain)","PST (Pacific)"].map(z=>`<option ${z===TZ?"selected":""}>${z}</option>`).join("")}</select></div></div>
+    <div class="card"><div class="field" style="margin:0"><label>Time zone</label><select onchange="TZ=this.value;toast('Times now show in '+this.value)">${TZS.map(z=>`<option ${z===TZ?"selected":""}>${z}</option>`).join("")}</select></div></div>
     <button class="btn ghost" style="color:var(--red)" onclick="confirmBox('Log out?','You will need to sign in again.','Log out',()=>root('login'),true)">${ic(I.logout,16)}Log out</button>`}),
 
   fmDash: () => {
