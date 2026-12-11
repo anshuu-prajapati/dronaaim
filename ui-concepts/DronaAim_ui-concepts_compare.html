@@ -7,7 +7,8 @@
 <!--
   Five UI directions for the native Android (Kotlin + Jetpack Compose) DronaAIm app, three screens each.
   All names, plates, numbers and places are DEMO DATA (made up). No real customer data is used, because this repo is public.
-  Open this file in a browser. Add ?only=a (b, c, d, e) to show just one concept (used to render the PNGs in images/).
+  Open this file in a browser. Add ?only=a (b, f, c, d, e) to show just one concept (used to render the PNGs in images/).
+  Concept 2B (key f) = Clean Daylight layout with the DronaAIm web portal's exact colours and logo.
 -->
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&family=Roboto:wght@400;500;700;900&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -68,6 +69,20 @@
   .B .fchip{font-size:12px;font-weight:700;padding:8px 13px;border-radius:12px;background:#fff;color:#4A5568;box-shadow:0 2px 8px rgba(23,43,77,.06);white-space:nowrap}
   .B .fchip.on{background:#0E1A2B;color:#fff}
 
+  /* ===== F · Clean Daylight × DronaAIm portal colours (every colour taken from forge.dronaaim.ai) ===== */
+  .F{font-family:Inter,sans-serif;background:#F3F4F6;color:#003350}
+  .F .ttl{font-family:Poppins,sans-serif}
+  .F .card{background:#fff;border-radius:20px;border:1px solid #E5E7EB;box-shadow:0 6px 20px rgba(0,51,80,.06)}
+  .F .muted{color:#5B7C9D}
+  .F .nav{position:absolute;left:0;right:0;bottom:0;height:78px;background:#003350;display:flex;justify-content:space-around;padding-top:9px;z-index:20;border-radius:22px 22px 0 0}
+  .F .nav i{display:flex;flex-direction:column;align-items:center;gap:3px;font-style:normal;font-size:10.5px;color:#9CACBA;font-weight:600}
+  .F .nav i span.ic{width:44px;height:32px;border-radius:11px;display:grid;place-items:center}
+  .F .nav i.on{color:#fff}
+  .F .nav i.on span.ic{background:#fff;color:#003350}
+  .F .fchip{font-size:11.5px;font-weight:700;padding:8px 10px;border-radius:12px;background:#fff;color:#3F5C7B;border:1px solid #E5E7EB;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+  .F .fchip.on{background:#003350;color:#fff;border-color:#003350}
+  .F .rk{font-size:10px;font-weight:800;letter-spacing:.3px;padding:4px 8px;border-radius:6px}
+
   /* ===== C · Live Ops Map ===== */
   .C{font-family:Inter,sans-serif;background:#EEF1F4;color:#111}
   .C .sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:26px 26px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.12);z-index:10}
@@ -109,7 +124,7 @@
 <body>
 <div class="pagehead" id="head">
   <h1>DronaAIm app — 5 UI concepts to choose from</h1>
-  <p>Native Android app in <b>Kotlin + Jetpack Compose</b>. Every concept is designed for the phone first (thumb-reachable bottom navigation, cards, bottom sheets, swipe), not a shrunk web portal. Each shows three key screens. Pick one (or mix: e.g. "D's layout with A's dark colours") and we build the app on it.</p>
+  <p>Native Android app in <b>Kotlin + Jetpack Compose</b>. Every concept is designed for the phone first (thumb-reachable bottom navigation, cards, bottom sheets, swipe), not a shrunk web portal. Each shows three key screens. Pick one (or mix: e.g. "D's layout with A's dark colours") and we build the app on it. <b>New: concept 2B</b> keeps the Clean Daylight layout and uses the DronaAIm web portal's own colours and logo.</p>
   <span class="demo">All names, vehicles, plates and numbers below are demo data.</span>
 </div>
 <div id="root"></div>
@@ -385,6 +400,83 @@ const B3 = () => `
 </div>`;
 
 /* =========================================================
+   2B · CLEAN DAYLIGHT × DRONAAIM PORTAL COLOURS
+   Same layout as B. Every colour is the portal's own (forge.dronaaim.ai theme + screens):
+   navy #003350 / #2C3E50 / #3F5C7B, green #82D760 / #5A9A42, page #F3F4F6, tiles #EEF2F7,
+   header gradient #DFEFFF → #6D8FB0 → #2B3E50, MAJOR #EA580C on #FFEDD5, LOW #DCFCE7, MEDIUM #FEF3C7,
+   events: speeding/SOS #D32F2F, braking/cornering #ED6C02, impact #9B59B6. Fonts Poppins + Inter.
+   ========================================================= */
+const logoMark = h => `<svg width="${(h * 44 / 48).toFixed(1)}" height="${h}" viewBox="0 0 44 48" style="display:block;flex:none"><path d="M0 0H23C35.7 0 44 9.5 44 24S35.7 48 23 48H0Z" fill="#003350"/><rect x="0" y="23" width="16.5" height="2.2" fill="#fff"/><rect x="15.6" y="17.4" width="13.2" height="13.2" fill="#fff"/><rect x="17.8" y="19.6" width="8.8" height="8.8" fill="#82D760"/></svg>`;
+const wordmark = (px, c = "#003350") => `<span style="font-family:Poppins,sans-serif;font-weight:600;font-size:${px}px;letter-spacing:-.2px;color:${c};white-space:nowrap">Drona<span style="color:#82D760">AI</span>m</span>`;
+const PR = { HIGH: ["#D32F2F", "#FEE2E2", "#B91C1C"], MEDIUM: ["#ED6C02", "#FEF3C7", "#B45309"], LOW: ["#82D760", "#DCFCE7", "#15803D"] };
+const rkChip = r => `<span class="rk" style="background:${PR[r][1]};color:${PR[r][2]}">${r}</span>`;
+
+const F1 = () => `
+<div style="padding:4px 18px 0">
+  <div class="row" style="gap:11px">
+    <div style="width:42px;height:42px;border-radius:13px;background:#fff;border:1px solid #E5E7EB;display:grid;place-items:center">${logoMark(26)}</div>
+    <div class="grow"><div class="ttl" style="font-size:17px;font-weight:700">Hi Rushikesh 👋</div><div style="font-size:12px;font-weight:700;color:#5A9A42">Apex Mutual Insurance ▾</div></div>
+    <div style="width:42px;height:42px;border-radius:50%;background:#fff;border:1px solid #E5E7EB;display:grid;place-items:center;position:relative">${ic("bell", 20, "#003350")}<span style="position:absolute;top:8px;right:9px;width:9px;height:9px;border-radius:50%;background:#EA580C;border:2px solid #fff"></span></div>
+  </div>
+  <div style="margin-top:16px;border-radius:24px;padding:18px;color:#fff;background:linear-gradient(125deg,#003350 0%,#2B3E50 52%,#6D8FB0 100%);position:relative;overflow:hidden;box-shadow:0 14px 30px rgba(0,51,80,.3)">
+    <div style="position:absolute;right:-40px;top:-50px;width:170px;height:170px;border-radius:50%;background:rgba(223,239,255,.1)"></div>
+    <div style="position:absolute;right:30px;bottom:-70px;width:140px;height:140px;border-radius:50%;background:rgba(130,215,96,.12)"></div>
+    <div style="font-size:12.5px;opacity:.85;font-weight:600">Portfolio safety score</div>
+    <div class="row" style="gap:10px;margin-top:4px"><span class="ttl" style="font-size:40px;font-weight:700;letter-spacing:-1.5px">92.4</span><span style="background:#82D760;color:#003350;font-size:12px;font-weight:800;padding:4px 9px;border-radius:999px">▲ 1.8</span></div>
+    <div style="font-size:12px;opacity:.8">Better than 86% of portfolios · last 30 days</div>
+    <div style="margin-top:12px">${bars(290, 46, [60, 72, 65, 80, 74, 88, 70, 92, 85, 96, 90, 98], "rgba(223,239,255,.32)", 6, 4, 11, "#82D760")}</div>
+  </div>
+  <div class="row" style="justify-content:space-between;margin-top:18px">
+    ${[["alert", "FNOL", "#EA580C", "3", "#FFEDD5"], ["truck", "Fleets", "#003350", "", "#EEF2F7"], ["route", "Trips", "#5A9A42", "", "#ECF9E7"], ["wifi", "Devices", "#003350", "", "#EEF2F7"], ["chart", "Reports", "#3F5C7B", "", "#EEF2F7"]].map(([i, l, c, b, bg]) => `<div style="display:flex;flex-direction:column;align-items:center;gap:6px;position:relative"><div style="width:54px;height:54px;border-radius:18px;background:${bg};border:1px solid #E5E7EB;display:grid;place-items:center">${ic(i, 23, c)}</div>${b ? `<span style="position:absolute;top:-4px;right:-2px;background:#EA580C;color:#fff;font-size:10px;font-weight:800;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;border:2px solid #F3F4F6">${b}</span>` : ""}<span style="font-size:11.5px;font-weight:700;color:#3F5C7B">${l}</span></div>`).join("")}
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px">
+    ${[["Vehicles", "1,284", "1,102 active", "truck"], ["Drivers", "1,936", "+42 this month", "users"]].map(([l, v, s, i]) => `<div class="card" style="padding:14px"><div class="row" style="gap:8px"><div style="width:30px;height:30px;border-radius:9px;background:#EEF2F7;display:grid;place-items:center">${ic(i, 16, "#003350")}</div><span class="muted" style="font-size:12px;font-weight:700">${l}</span></div><div class="ttl" style="font-size:23px;font-weight:700;margin-top:9px;letter-spacing:-.6px">${v}</div><div style="font-size:11.5px;color:#5A9A42;font-weight:700">${s}</div></div>`).join("")}
+  </div>
+  <div class="row" style="justify-content:space-between;margin-top:18px"><span class="ttl" style="font-size:16px;font-weight:700">Recent FNOL alerts</span><span style="color:#5A9A42;font-size:12.5px;font-weight:700">View all</span></div>
+  ${[["Severe impact", "TX-4821 · Redline Logistics", "4m", "MAJOR"], ["Harsh braking", "TX-1170 · Lonestar Haulers", "26m", "MINOR"]].map(([t, s, a, k]) => `<div class="card row" style="gap:12px;padding:10px;margin-top:10px"><div style="width:58px;height:46px;border-radius:12px;background:linear-gradient(180deg,#6D8FB0 0 45%,#2B3E50 45%);display:grid;place-items:center">${ic("play", 16, "#fff")}</div><div class="grow"><div style="font-size:13.5px;font-weight:800">${t}</div><div class="muted ell" style="font-size:11.5px">${s}</div></div><div style="text-align:right"><span style="background:${k === "MAJOR" ? "#EA580C" : "#FEF3C7"};color:${k === "MAJOR" ? "#fff" : "#B45309"};font-size:10px;font-weight:800;padding:4px 8px;border-radius:6px">${k}</span><div class="muted" style="font-size:11px;margin-top:5px">${a} ago</div></div></div>`).join("")}
+</div>
+<div class="nav">${[["home", "Dashboard", 1], ["truck", "Fleets"], ["alert", "FNOL"], ["route", "Trips"], ["grid", "More"]].map(([i, l, on]) => `<i class="${on ? "on" : ""}"><span class="ic">${ic(i, 21)}</span>${l}</i>`).join("")}</div>`;
+
+const F2 = () => `
+<div style="padding:4px 18px 0">
+  <div class="row"><div class="grow"><div class="ttl" style="font-size:24px;font-weight:700;letter-spacing:-.5px">Fleets</div><div class="muted" style="font-size:12.5px;font-weight:600">48 insured fleets · updated just now</div></div><div style="width:42px;height:42px;border-radius:13px;background:#82D760;display:grid;place-items:center">${ic("plus", 20, "#003350", 2.6)}</div></div>
+  <div class="row" style="gap:10px;margin-top:14px"><div class="card row grow" style="gap:9px;height:46px;padding:0 13px;border-radius:14px">${ic("search", 18, "#9CACBA")}<span style="font-size:13.5px;color:#9CACBA">Search fleets</span></div><div style="width:46px;height:46px;border-radius:14px;background:#003350;display:grid;place-items:center">${ic("filter", 19, "#fff", 2.2)}</div></div>
+  <div class="row" style="gap:6px;margin-top:12px"><span class="fchip on">All 48</span>${[["HIGH", 6], ["MEDIUM", 14], ["LOW", 28]].map(([r, n]) => `<span class="fchip"><span style="width:8px;height:8px;border-radius:50%;background:${PR[r][0]}"></span>${r[0] + r.slice(1).toLowerCase()} ${n}</span>`).join("")}</div>
+  <div class="row" style="justify-content:space-between;margin:16px 0 2px"><span class="muted" style="font-size:12px;font-weight:700">Sorted by risk</span><span style="font-size:12px;font-weight:700;color:#003350">Risk ▾</span></div>
+  ${FLEETS.map(f => `<div class="card" style="padding:14px;margin-top:10px">
+    <div class="row" style="gap:12px">
+      <div style="width:44px;height:44px;border-radius:13px;background:#EEF2F7;color:#003350;display:grid;place-items:center;font-weight:800;font-size:14px">${f[1]}</div>
+      <div class="grow"><div style="font-size:14.5px;font-weight:800" class="ell">${f[0]}</div><div class="muted" style="font-size:11.5px;font-weight:600">${f[5]} vehicles · ${Math.round(f[5] * 1.4)} drivers</div></div>
+      <div style="text-align:right"><div class="ttl" style="font-size:20px;font-weight:700;letter-spacing:-.5px">${f[2]}</div>${rkChip(f[3])}</div>
+    </div>
+    <div class="row" style="gap:10px;margin-top:11px"><div class="grow" style="height:6px;border-radius:6px;background:#EEF2F7"><div style="height:6px;border-radius:6px;width:${f[2]}%;background:${PR[f[3]][0]}"></div></div><span class="muted" style="font-size:11px;font-weight:700">${f[4]} ev/mi</span></div>
+  </div>`).join("")}
+</div>
+<div class="nav">${[["home", "Dashboard"], ["truck", "Fleets", 1], ["alert", "FNOL"], ["route", "Trips"], ["grid", "More"]].map(([i, l, on]) => `<i class="${on ? "on" : ""}"><span class="ic">${ic(i, 21)}</span>${l}</i>`).join("")}</div>`;
+
+const F3 = () => `
+<div style="position:absolute;left:0;right:0;top:-34px;height:300px;background:linear-gradient(125deg,#003350 0%,#2B3E50 55%,#6D8FB0 100%);border-radius:0 0 34px 34px"></div>
+<div style="position:relative;padding:4px 18px 0;color:#fff">
+  <div class="row" style="justify-content:space-between"><div style="width:40px;height:40px;border-radius:13px;background:rgba(223,239,255,.16);display:grid;place-items:center">${ic("back", 20, "#fff")}</div><div style="background:#fff;border-radius:11px;padding:5px 10px 5px 7px" class="row">${logoMark(20)}<span style="margin-left:7px">${wordmark(13)}</span></div><div style="width:40px;height:40px;border-radius:13px;background:rgba(223,239,255,.16);display:grid;place-items:center">${ic("dots", 20, "#fff", 3)}</div></div>
+  <div class="row" style="gap:14px;margin-top:14px">
+    ${ring(92, 9, .932, "#82D760", "#B9EB9F", "rgba(223,239,255,.2)", `<div class="ttl" style="font-size:24px;font-weight:700">93.2</div><div style="font-size:9.5px;opacity:.8;font-weight:700">SCORE</div>`)}
+    <div class="grow"><div class="ttl" style="font-size:20px;font-weight:700;letter-spacing:-.3px">BlueRiver Freight</div><div style="font-size:12px;opacity:.8">Fort Worth, TX · since 2021</div><span style="display:inline-block;margin-top:8px;background:#DCFCE7;color:#15803D;font-size:11px;font-weight:800;padding:4px 10px;border-radius:6px">LOW RISK</span></div>
+  </div>
+  <div class="row" style="gap:8px;margin-top:16px">${[["214", "Vehicles"], ["301", "Drivers"], ["0.04", "Ev / mile"]].map(([v, l]) => `<div style="flex:1;background:rgba(223,239,255,.14);border-radius:14px;padding:9px 10px"><div class="ttl" style="font-size:17px;font-weight:700">${v}</div><div style="font-size:10.5px;opacity:.8;font-weight:600">${l}</div></div>`).join("")}</div>
+</div>
+<div style="position:relative;padding:0 18px">
+  <div class="card row" style="margin-top:18px;padding:5px;border-radius:16px">${["Overview", "Vehicles", "Drivers", "Trips"].map((t, i) => `<span style="flex:1;text-align:center;font-size:12.5px;font-weight:700;padding:9px 0;border-radius:12px;${i ? "color:#5B7C9D" : "background:#003350;color:#fff"}">${t}</span>`).join("")}</div>
+  <div class="card" style="padding:14px;margin-top:12px">
+    <div class="row" style="justify-content:space-between"><span class="ttl" style="font-size:14px;font-weight:700">Safety trend</span><span style="background:#ECF9E7;color:#5A9A42;font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:6px">EXCELLENT</span></div>
+    <div style="margin-top:8px">${spark(290, 86, [90, 91, 90.5, 92, 91.2, 92.8, 93.5, 92.9, 94, 93.4, 93.8, 93.2], "#82D760", .28, 2.6, true)}</div>
+  </div>
+  <div class="card" style="padding:14px;margin-top:12px">
+    <div class="ttl" style="font-size:14px;font-weight:700;margin-bottom:6px">Events breakdown</div>
+    ${[["Speeding", 62, "#D32F2F"], ["Harsh braking", 21, "#ED6C02"], ["Cornering", 11, "#ED6C02"], ["Impact", 6, "#9B59B6"]].map(([l, v, c]) => `<div class="row" style="gap:10px;margin-top:8px"><span style="font-size:12px;font-weight:600;width:96px">${l}</span><div class="grow" style="height:8px;border-radius:8px;background:#EEF2F7"><div style="height:8px;border-radius:8px;width:${v}%;background:${c}"></div></div><span style="font-size:12px;font-weight:800;width:30px;text-align:right;color:${c}">${v}%</span></div>`).join("")}
+  </div>
+</div>`;
+
+/* =========================================================
    C · LIVE OPS MAP — map-first, Uber/Swiggy tracking style
    ========================================================= */
 const C1 = () => `
@@ -574,6 +666,9 @@ const CONCEPTS = [
   { k: "b", n: "2", name: "Clean Daylight", tag: "Light and airy fintech style. One bold blue hero card, round quick actions, clear cards with risk bars.", color: "#2563EB", sw: ["#F4F6FB", "#FFFFFF", "#2563EB", "#10B981", "#EF4444"], pills: ["Light mode", "Plus Jakarta Sans"], cls: "B", st: "#0E1A2B", gb: "#0E1A2B",
     screens: [[B1, "Insurer home"], [B2, "Fleets list"], [B3, "Fleet detail", "#fff"]],
     feels: "Google Pay, Revolut, PhonePe", good: "Very readable, trustworthy for insurers, simplest to learn.", watch: "Less dramatic than A or E; needs good photos/charts to feel rich.", compose: "Standard Material 3 light theme, Cards, LazyColumn, SegmentedButton — fastest to build." },
+  { k: "f", n: "2B", isNew: true, name: "Clean Daylight × DronaAIm portal colours", tag: "Exactly the Clean Daylight layout, recoloured with the DronaAIm web portal's own colours and logo: navy hero and navy bottom bar like the portal sidebar, green brand accents, the portal's risk / alert / event colours, Poppins + Inter.", color: "#003350", sw: ["#F3F4F6", "#FFFFFF", "#003350", "#3F5C7B", "#82D760", "#5A9A42", "#EA580C", "#D32F2F", "#9B59B6"], pills: ["Light mode", "Portal colours", "Poppins + Inter"], cls: "F", st: "#003350", gb: "#003350",
+    screens: [[F1, "Insurer home"], [F2, "Fleets list"], [F3, "Fleet detail", "#fff"]],
+    feels: "The DronaAIm portal, as a native phone app", good: "Users who know the portal recognise it instantly: same navy, green, logo, risk chips and event colours. Light, readable outdoors.", watch: "Colours are fixed to the portal brand, so any brand change must be made in one shared theme file.", compose: "Material 3 light colour scheme with primary #003350, secondary #82D760, background #F3F4F6; navy NavigationBar with a white selected indicator." },
   { k: "c", n: "3", name: "Live Ops Map", tag: "Map-first like Uber / Swiggy order tracking. The map is the home screen; everything else lives in a draggable bottom sheet.", color: "#16A34A", sw: ["#EEF1F4", "#FFFFFF", "#111111", "#16A34A", "#F59E0B"], pills: ["Map-first", "Inter"], cls: "C", st: "#111", gb: "#111",
     screens: [[C1, "Fleet manager home = live map"], [C2, "Vehicle on a trip"], [C3, "Trip timeline"]],
     feels: "Uber, Swiggy tracking, Rapido", good: "Perfect for fleet managers who live on the map; feels very “real-time”.", watch: "Insurers care more about scores than maps — pair with B or D for the insurer role.", compose: "Google Maps Compose (or Mapbox) + BottomSheetScaffold with drag states." },
@@ -589,8 +684,8 @@ const only = new URLSearchParams(location.search).get("only");
 if (only) { document.getElementById("head").style.display = "none"; document.getElementById("cmp").style.display = "none"; document.body.style.padding = "0"; document.body.style.background = "#fff"; }
 document.getElementById("root").innerHTML = CONCEPTS.filter(c => !only || c.k === only).map(c => `
 <section class="concept" ${only ? 'style="margin:0;border-radius:0;box-shadow:none"' : ""}>
-  <div class="chead"><div class="cnum" style="background:${c.color}">${c.n}</div>
-    <div><h2>${c.name}</h2><div class="tag">${c.tag}</div></div>
+  <div class="chead"><div class="cnum" style="background:${c.color};${c.n.length > 1 ? "font-size:16px" : ""}">${c.n}</div>
+    <div><h2>${c.name}${c.isNew ? ` <span style="font-size:11px;font-weight:800;vertical-align:middle;background:#82D760;color:#003350;padding:3px 8px;border-radius:6px">NEW</span>` : ""}</h2><div class="tag">${c.tag}</div></div>
     <div class="meta">${c.sw.map(s => `<span class="sw" style="background:${s}"></span>`).join("")}${c.pills.map(p => `<span class="pill">${p}</span>`).join("")}</div></div>
   <div class="phones">${c.screens.map(([f, cap, st]) => phone(c.cls, st || c.st, f(), cap, c.gb)).join("")}</div>
   <div class="notes"><div class="note"><b>Feels like</b>${c.feels}</div><div class="note"><b>Strong points</b>${c.good}</div><div class="note"><b>Watch out · Compose build</b>${c.watch} ${c.compose}</div></div>
@@ -600,6 +695,7 @@ document.getElementById("cmp").innerHTML = `<h2>Side-by-side</h2><table>
 <tr><th>#</th><th>Concept</th><th>Wow factor</th><th>Easy to read outdoors</th><th>Native Android feel</th><th>Best for</th><th>Build effort (Compose)</th></tr>
 ${[["1", "Midnight Pro", 5, 3, 4, "Both roles, night use, premium brand", "Medium"],
    ["2", "Clean Daylight", 3, 5, 4, "Insurers, first-time users", "Low"],
+   ["2B", "Clean Daylight × portal colours", 4, 5, 4, "Both roles; users who already know the portal", "Low"],
    ["3", "Live Ops Map", 4, 4, 4, "Fleet managers (map all day)", "Medium–High"],
    ["4", "Material You Bento", 4, 5, 5, "Both roles, long-term maintainability", "Low"],
    ["5", "Vibrant Story", 5, 4, 3, "Engagement, drivers, demos", "Medium"]].map(r => `<tr><td><b>${r[0]}</b></td><td><b>${r[1]}</b></td><td class="stars">${"★".repeat(r[2])}${"☆".repeat(5 - r[2])}</td><td class="stars">${"★".repeat(r[3])}${"☆".repeat(5 - r[3])}</td><td class="stars">${"★".repeat(r[4])}${"☆".repeat(5 - r[4])}</td><td>${r[5]}</td><td>${r[6]}</td></tr>`).join("")}

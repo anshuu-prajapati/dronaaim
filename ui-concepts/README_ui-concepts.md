@@ -11,11 +11,12 @@ These are five design directions for the native DronaAIm Android app, which will
 | `DronaAim_ui-concepts_compare.html` | All five concepts side by side, with notes and a comparison table. Open it in any browser. |
 | `images/DronaAim_ui-concept-1_midnight-pro.png` | Concept 1: dark, premium command centre |
 | `images/DronaAim_ui-concept-2_clean-daylight.png` | Concept 2: light fintech style (like Google Pay or Revolut) |
+| `images/DronaAim_ui-concept-2b_clean-daylight-portal-colours.png` | Concept 2B: the Concept 2 layout in the DronaAIm web portal's own colours and logo (navy #003350, green #82D760, page #F3F4F6, the portal's risk, alert and event colours, Poppins + Inter) |
 | `images/DronaAim_ui-concept-3_live-ops-map.png` | Concept 3: map-first live tracking (like Uber or Swiggy) |
 | `images/DronaAim_ui-concept-4_material-you-bento.png` | Concept 4: native Android Material 3 bento grid |
 | `images/DronaAim_ui-concept-5_vibrant-story.png` | Concept 5: colourful consumer style with stories, leaderboard and the Drona AI assistant |
 
-To render one concept on its own, open the HTML with `?only=a`, `b`, `c`, `d` or `e` at the end of the address.
+To render one concept on its own, open the HTML with `?only=a`, `b`, `f` (Concept 2B), `c`, `d` or `e` at the end of the address.
 
 ## Recommendation (to be confirmed)
 
