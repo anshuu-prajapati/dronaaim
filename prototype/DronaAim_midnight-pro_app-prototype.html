@@ -331,13 +331,28 @@ const bdg = (t, dot = false) => { const k = String(t).toUpperCase(); const c = B
 const scoreColor = s => s >= 90 ? "#A3E635" : s >= 80 ? "#FBBF24" : s > 0 ? "#F43F5E" : "#7D8BA5";
 
 /* ============================================================ state + router */
-const ST = { role: null, stack: [], tab: null, range: { label: "Last 31 days", days: 31 }, popup: false, sheet: null };
+const ST = { role: null, stack: [], prev: [], tab: null, range: { label: "Last 31 days", days: 31 }, popup: false, sheet: null };
 const L = {}; // per-list state
 const LS = id => (L[id] = L[id] || { q: "", f: {}, sort: null, page: 1, view: "cards", open: {}, hide: {} });
 const cur = () => ST.stack[ST.stack.length - 1];
 function go(s, p) { ST.stack.push({ s, p }); render(true); }
-function back() { if (ST.stack.length > 1) { ST.stack.pop(); render(true); } }
-function root(s) { ST.stack = [{ s }]; ST.tab = s; render(true); }
+// Back: close an open sheet → leave a detail screen → return to the previous tab → Dashboard → Choose role → Login
+function back() {
+  if ($("sheet")) { closeSheet(); return; }
+  if (ST.stack.length > 1) { ST.stack.pop(); return render(true); }
+  const c = cur().s;
+  if (c === "login") return;
+  if (c === "roles") { ST.stack = [{ s: "login" }]; return render(true); }
+  if (ST.prev.length) { const p = ST.prev.pop(); ST.stack = p.stack; ST.tab = p.tab; return render(true); }
+  if (ST.tab !== "dashboard") { ST.stack = [{ s: "dashboard" }]; ST.tab = "dashboard"; return render(true); }
+  ST.stack = [{ s: "roles" }]; render(true);
+}
+function root(s) {
+  if (s === ST.tab && ST.stack.length === 1) return render();
+  ST.prev.push({ stack: ST.stack.slice(), tab: ST.tab }); if (ST.prev.length > 40) ST.prev.shift();
+  ST.stack = [{ s }]; ST.tab = s; render(true);
+}
+const backBtn = (style = "") => `<div class="ib" style="${style}" onclick="back()" title="Back">${ic("back", 20, "#C9D4E8", 2.2)}</div>`;
 
 const TABS = {
   ins: [["dashboard", "Dashboard", "home"], ["fleets", "Fleets", "truck"], ["devices", "Devices", "router"], ["trips", "Trips", "route"], ["fnol", "FNOL", "alert"], ["users", "User Management", "users"], ["reports", "Reports", "chart"], ["settings", "Settings", "settings"], ["support", "Support", "support"], ["help", "Help Center", "help"]],
@@ -349,8 +364,8 @@ const tabTitle = s => (TABS[ST.role.kind].find(t => t[0] === s) || [s, s])[1];
 /* ============================================================ shells */
 function headTab(title, sub) {
   const R = ST.role;
-  return `<div class="head"><div class="row" style="gap:10px">
-    <div class="grow"><div style="font-size:22px;font-weight:800;letter-spacing:-.4px" class="ell">${title}</div>
+  return `<div class="head"><div class="row" style="gap:10px">${backBtn()}
+    <div class="grow"><div style="font-size:20px;font-weight:800;letter-spacing:-.4px" class="ell">${title}</div>
     <div class="row tap" style="gap:5px;margin-top:2px" onclick="openRoles()"><span style="font-size:11.5px;font-weight:700;color:var(--li)" class="ell">${R.org}</span><span class="mut" style="font-size:11.5px;white-space:nowrap">· ${R.role}</span>${ic("down", 14, "#7D8BA5", 2.4)}</div>${sub ? `<div class="mut" style="font-size:11.5px;margin-top:2px">${sub}</div>` : ""}</div>
     <div class="ib" onclick="openNotifs()">${ic("bell", 19, "#C9D4E8")}<span class="dot"></span></div>
     <div class="tap" onclick="go('profile')">${avatar(initials(ME.name), 40, "linear-gradient(135deg,#22D3EE,#6366F1)")}</div>
@@ -532,7 +547,8 @@ SCR.forgot = () => ({ full: true, head: headBack("Reset password", "We'll email 
   <button class="btn gh" style="width:100%;margin-top:10px" onclick="back()">Back to login</button></div>` });
 
 /* ---------- choose role ---------- */
-SCR.roles = () => ({ full: true, body: `<div class="content" style="padding:24px 20px 30px">
+SCR.roles = () => ({ full: true, body: `<div class="content" style="padding:12px 20px 30px">
+  ${backBtn()}
   <div class="fade-in row" style="gap:14px;margin-top:10px">${avatar(initials(ME.name), 56, "linear-gradient(135deg,#22D3EE,#6366F1)")}<div><div style="font-size:24px;font-weight:800;letter-spacing:-.5px">Hi, ${ME.first} 👋</div><div class="mut" style="font-size:12.5px">${ME.email}</div><div class="mut" style="font-size:12.5px">${ME.phone}</div></div></div>
   <div style="font-size:15px;font-weight:800;margin:28px 2px 4px">Choose a role</div>
   <div class="mut" style="font-size:12.5px;margin:0 2px 14px">Your account has 3 roles. The role decides which tabs and whose data you see. You can switch any time from the organisation name at the top.</div>
@@ -551,7 +567,7 @@ function roleCard(r, i, compact) {
 function pickRole(id) {
   ST.role = ROLES.find(r => r.id === id); closeSheet(true);
   Object.keys(L).forEach(k => delete L[k]);
-  ST.stack = [{ s: "dashboard" }]; ST.tab = "dashboard"; render(true);
+  ST.prev = []; ST.stack = [{ s: "dashboard" }]; ST.tab = "dashboard"; render(true);
   setTimeout(integrityPopup, 450);
 }
 function integrityPopup() {
@@ -573,7 +589,7 @@ function openRange() {
 }
 function insDash() {
   const D = db(), k = D.kpi, al = D.fnol.filter(e => !e.decision).slice(0, 5);
-  return { head: `<div class="head"><div class="row" style="gap:12px">${avatar(initials(ME.name), 42, "linear-gradient(135deg,#22D3EE,#6366F1)")}<div class="grow"><div class="mut" style="font-size:12px;font-weight:600">Good afternoon,</div><div style="font-size:17px;font-weight:800">${ME.first}</div><div class="row tap" style="gap:4px" onclick="openRoles()"><span class="ell" style="font-size:11.5px;font-weight:700;color:var(--li)">${ST.role.org}</span>${ic("down", 13, "#7D8BA5", 2.4)}</div></div><div class="ib" onclick="openNotifs()">${ic("bell", 19, "#C9D4E8")}<span class="dot"></span></div></div></div>`,
+  return { head: `<div class="head"><div class="row" style="gap:12px">${backBtn()}${avatar(initials(ME.name), 42, "linear-gradient(135deg,#22D3EE,#6366F1)")}<div class="grow"><div class="mut" style="font-size:12px;font-weight:600">Good afternoon,</div><div style="font-size:17px;font-weight:800">${ME.first}</div><div class="row tap" style="gap:4px" onclick="openRoles()"><span class="ell" style="font-size:11.5px;font-weight:700;color:var(--li)">${ST.role.org}</span>${ic("down", 13, "#7D8BA5", 2.4)}</div></div><div class="ib" onclick="openNotifs()">${ic("bell", 19, "#C9D4E8")}<span class="dot"></span></div></div></div>`,
     body: `
     <div class="card pad" style="position:relative;overflow:hidden">
       <div style="position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(34,211,238,.22),transparent 65%)"></div>
@@ -697,7 +713,7 @@ SCR.fnol = () => {
 };
 function decide(i, d) {
   const e = db().fnol[i];
-  dialog(`<div style="width:60px;height:60px;border-radius:20px;background:${d === "Yes" ? "rgba(163,230,53,.14)" : "rgba(244,63,94,.14)"};display:grid;place-items:center;margin-bottom:14px">${ic(d === "Yes" ? "send" : "x", 26, d === "Yes" ? "#A3E635" : "#F43F5E", 2.2)}</div><div style="font-size:18px;font-weight:800">${d === "Yes" ? "Send to claims?" : "Don't send to claims?"}</div><div class="mut" style="font-size:13px;margin-top:6px;line-height:1.5">FNOL-${e.id} · ${e.type}<br>${e.fleet}</div><div class="row" style="gap:10px;margin-top:18px"><button class="btn gh" style="flex:1" onclick="closeSheet()">Cancel</button><button class="btn ${d === "Yes" ? "pri" : "no"}" style="flex:1.4" onclick="db().fnol[${i}].decision='${d}';db().fnol[${i}].ddate=NOW;closeSheet();toast('Decision saved: ${d} (demo)');if(cur().s==='fnolDetail')back();else render()">Confirm ${d}</button></div>`);
+  dialog(`<div style="width:60px;height:60px;border-radius:20px;background:${d === "Yes" ? "rgba(163,230,53,.14)" : "rgba(244,63,94,.14)"};display:grid;place-items:center;margin-bottom:14px">${ic(d === "Yes" ? "send" : "x", 26, d === "Yes" ? "#A3E635" : "#F43F5E", 2.2)}</div><div style="font-size:18px;font-weight:800">${d === "Yes" ? "Send to claims?" : "Don't send to claims?"}</div><div class="mut" style="font-size:13px;margin-top:6px;line-height:1.5">FNOL-${e.id} · ${e.type}<br>${e.fleet}</div><div class="row" style="gap:10px;margin-top:18px"><button class="btn gh" style="flex:1" onclick="closeSheet()">Cancel</button><button class="btn ${d === "Yes" ? "pri" : "no"}" style="flex:1.4" onclick="db().fnol[${i}].decision='${d}';db().fnol[${i}].ddate=NOW;closeSheet(true);toast('Decision saved: ${d} (demo)');if(cur().s==='fnolDetail')back();else render()">Confirm ${d}</button></div>`);
 }
 SCR.fnolDetail = p => {
   const e = db().fnol[p];
@@ -752,7 +768,7 @@ SCR.more = () => { const k = ST.role.kind, main = NAV[k].map(n => n[0]); const i
   <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px">${items.map(([s, l, i], n) => `<div class="card tap fade-in" style="padding:14px 8px;text-align:center;animation-delay:${n * .03}s" onclick="root('${s}')"><div style="width:46px;height:46px;border-radius:15px;margin:0 auto;background:${C[n % C.length]}1A;display:grid;place-items:center">${ic(i, 22, C[n % C.length])}</div><div style="font-size:11.5px;font-weight:800;margin-top:8px;line-height:1.25">${l}</div></div>`).join("")}</div>
   <div class="card" style="margin-top:14px;padding:2px 14px">${[["swap", "Switch role", "openRoles()"], ["msg", "Chat with support", "openChat()"], ["logout", "Log out", "logout()"]].map(([i, t, on]) => `<div class="opt" onclick="${on}"><div class="kic" style="background:${i === "logout" ? "rgba(244,63,94,.12)" : "rgba(34,211,238,.1)"}">${ic(i, 18, i === "logout" ? "#F43F5E" : "#22D3EE")}</div><div class="grow" style="${i === "logout" ? "color:#FDA4AF" : ""}">${t}</div>${ic("chev", 16, "#5B6880")}</div>`).join("")}</div>
   <div class="mut2" style="text-align:center;font-size:11px;margin-top:14px">DronaAIm · prototype v1.0 · demo data</div>`, fab: false }; };
-function logout() { dialog(`<div style="font-size:18px;font-weight:800">Log out?</div><div class="mut" style="font-size:13px;margin-top:6px">You will need to sign in again.</div><div class="row" style="gap:10px;margin-top:18px"><button class="btn gh" style="flex:1" onclick="closeSheet()">Cancel</button><button class="btn no" style="flex:1" onclick="closeSheet(true);ST.role=null;ST.stack=[{s:'login'}];render(true)">Log out</button></div>`); }
+function logout() { dialog(`<div style="font-size:18px;font-weight:800">Log out?</div><div class="mut" style="font-size:13px;margin-top:6px">You will need to sign in again.</div><div class="row" style="gap:10px;margin-top:18px"><button class="btn gh" style="flex:1" onclick="closeSheet()">Cancel</button><button class="btn no" style="flex:1" onclick="closeSheet(true);ST.role=null;ST.prev=[];ST.stack=[{s:'login'}];render(true)">Log out</button></div>`); }
 SCR.profile = () => ({ head: headBack("My profile"), body: `
   <div style="text-align:center;margin-top:6px">${`<div style="display:inline-block">${avatar(initials(ME.name), 86, "linear-gradient(135deg,#22D3EE,#6366F1)")}</div>`}<div style="font-size:20px;font-weight:800;margin-top:10px">${ME.name}</div><div class="mut" style="font-size:12.5px">${ST.role.org} · ${ST.role.role}</div></div>
   <div style="margin-top:16px">${kvBox([["Email", ME.email, "mail"], ["Phone", ME.phone, "phone"], ["User ID", "USR1000000070", "info"], ["Last login", fmtDT(NOW - 3600000), "clock"]])}</div>
@@ -767,7 +783,7 @@ function fmDash() {
   const D = db(), v = D.vehicles, online = v.filter(x => x.online).length, devs = 25;
   const score = 99.3, evc = D.evc, mxe = Math.max(...Object.values(evc));
   const mode = ST.mapMode || "All", mk = v.slice(0, 25).filter(x => mode === "All" || (mode === "Online" ? x.online : !x.online));
-  return { head: `<div class="head"><div class="row" style="gap:12px">${avatar(initials(ME.name), 42, "linear-gradient(135deg,#A3E635,#22D3EE)", "#04202A")}<div class="grow"><div class="mut" style="font-size:12px;font-weight:600">Good afternoon,</div><div style="font-size:17px;font-weight:800">${ME.first}</div><div class="row tap" style="gap:4px" onclick="openRoles()"><span class="ell" style="font-size:11.5px;font-weight:700;color:var(--li)">${ST.role.org}</span>${ic("down", 13, "#7D8BA5", 2.4)}</div></div><div class="ib" onclick="openNotifs()">${ic("bell", 19, "#C9D4E8")}<span class="dot"></span></div></div></div>`, body: `
+  return { head: `<div class="head"><div class="row" style="gap:12px">${backBtn()}${avatar(initials(ME.name), 42, "linear-gradient(135deg,#A3E635,#22D3EE)", "#04202A")}<div class="grow"><div class="mut" style="font-size:12px;font-weight:600">Good afternoon,</div><div style="font-size:17px;font-weight:800">${ME.first}</div><div class="row tap" style="gap:4px" onclick="openRoles()"><span class="ell" style="font-size:11.5px;font-weight:700;color:var(--li)">${ST.role.org}</span>${ic("down", 13, "#7D8BA5", 2.4)}</div></div><div class="ib" onclick="openNotifs()">${ic("bell", 19, "#C9D4E8")}<span class="dot"></span></div></div></div>`, body: `
     <div class="card pad" style="position:relative;overflow:hidden"><div style="position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(163,230,53,.18),transparent 65%)"></div>
       <div class="row" style="justify-content:space-between"><span class="mut" style="font-size:11.5px;font-weight:800;letter-spacing:.7px">FLEET DASHBOARD</span>${rangeChip()}</div>
       <div class="row" style="gap:14px;margin-top:12px">${ring(112, 11, score / 100, "#A3E635", "#22D3EE", "rgba(255,255,255,.07)", `<div style="font-size:30px;font-weight:800;letter-spacing:-1px">${score}</div><div class="mut" style="font-size:10px;font-weight:800">/ 100</div>`)}
@@ -798,7 +814,7 @@ SCR.tracking = () => {
   return { full: true, body: `<div style="position:relative;flex:1;overflow:hidden">
     ${mapArt(370, 800, v.map(x => pin(x.x, x.y, x.online ? (x.speed > 3 ? "#A3E635" : "#FBBF24") : "#6B7A99", ri(0, 360), x.online, x._i === sel, `ST.trkSel=${x._i};render()`)).join("") + `<path d="M${s.x - 120} ${s.y + 160} C ${s.x - 60} ${s.y + 90}, ${s.x - 40} ${s.y + 40}, ${s.x} ${s.y}" stroke="#22D3EE" stroke-width="4" fill="none" stroke-linecap="round" opacity=".85"/>`)}
     <div style="position:absolute;left:14px;right:14px;top:4px;z-index:12">
-      <div class="search" style="height:48px;background:rgba(17,26,46,.94)">${ic("search", 19)}<input placeholder="Search vehicle or device ID" oninput="const q=this.value.toUpperCase();const m=db().vehicles.find(x=>x.id.includes(q)||x.dev.includes(q));if(q.length>3&&m){ST.trkSel=m._i;render()}"><span class="tap" onclick="toast('Map / Satellite')">${ic("layers", 19, "#C9D4E8")}</span></div>
+      <div class="row" style="gap:8px">${backBtn("width:48px;height:48px;border-radius:14px;background:rgba(17,26,46,.94)")}<div class="search grow" style="height:48px;background:rgba(17,26,46,.94)">${ic("search", 19)}<input placeholder="Search vehicle or device ID" oninput="const q=this.value.toUpperCase();const m=db().vehicles.find(x=>x.id.includes(q)||x.dev.includes(q));if(q.length>3&&m){ST.trkSel=m._i;render()}"><span class="tap" onclick="toast('Map / Satellite')">${ic("layers", 19, "#C9D4E8")}</span></div></div>
       <div class="chips" style="margin-top:10px">${["All", "Moving", "Parked", "Offline"].map(m => `<span class="chip ${mode === m ? "on" : ""}" style="${mode === m ? "" : "background:rgba(17,26,46,.92)"}" onclick="ST.trkMode='${m}';render()">${m} ${v.filter(x => m === "All" || (m === "Moving" ? x.online && x.speed > 3 : m === "Parked" ? x.online && x.speed <= 3 : !x.online)).length}</span>`).join("")}</div>
     </div>
     <div style="position:absolute;right:14px;top:300px;z-index:12;display:flex;flex-direction:column;gap:8px">${["target", "plus"].map(i => `<div class="ib" style="background:rgba(17,26,46,.94)" onclick="toast('Map control')">${ic(i, 19, "#C9D4E8")}</div>`).join("")}</div>
@@ -948,6 +964,11 @@ function render(anim) {
 $("sicons").innerHTML = `${ic("wifi", 15, "#E8EEF8", 2.2)}<svg width="16" height="12" viewBox="0 0 16 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="#E8EEF8"/><rect x="4.3" y="5.5" width="3" height="6.5" rx="1" fill="#E8EEF8"/><rect x="8.6" y="3" width="3" height="9" rx="1" fill="#E8EEF8"/><rect x="12.9" y="0" width="3" height="12" rx="1" fill="#E8EEF8"/></svg><svg width="24" height="12" viewBox="0 0 24 12"><rect x=".5" y=".5" width="20" height="11" rx="3" fill="none" stroke="#E8EEF8" opacity=".5"/><rect x="2" y="2" width="14" height="8" rx="1.8" fill="#E8EEF8"/></svg>`;
 const tick = () => { const d = new Date(); $("clock").textContent = `${d.getHours() % 12 || 12}:${pad2(d.getMinutes())}`; }; tick(); setInterval(tick, 30000);
 document.head.insertAdjacentHTML("beforeend", "<style>@keyframes spin{to{transform:rotate(360deg)}}</style>");
+
+/* phone back gesture / browser back button and Esc key act like the in-app back arrow */
+history.pushState({ app: 1 }, "");
+addEventListener("popstate", () => { if (cur() && cur().s === "login" && !$("sheet")) { history.back(); return; } back(); history.pushState({ app: 1 }, ""); });
+addEventListener("keydown", e => { if (e.key === "Escape") back(); });
 
 /* deep link: ?r=fm&s=vehicles  (for screenshots / testing) */
 (() => {
